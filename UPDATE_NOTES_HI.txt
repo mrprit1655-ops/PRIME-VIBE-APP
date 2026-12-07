@@ -42,3 +42,13 @@ Consolidated page update (Dec 2026):
 - Salon profile Book Now passes salon ID and salon name to the booking form.
 - Existing Firebase project/config and user data are not migrated or deleted.
 - Store product catalogue/payment integration remains pending Firebase product data and payment setup.
+
+
+ONE-PACKAGE CONSOLIDATED UPDATE (Dec 2026)
+- Booking now requires a signed-in customer and saves customerUid with each new appointment.
+- Customer Profile now attempts to show booking history filtered by the signed-in UID. Older bookings without customerUid will not appear.
+- Store now reads product documents from the products collection and supports an order request with quantity, address, and COD/UPI-manual selection. No online payment gateway is connected.
+- Salon Profile bottom navigation now opens the correct Booking, Store, and Profile pages. Admin/owner navigation links were also corrected.
+- FIRESTORE_RULES.txt was updated as a secure customer-side rules template. It does NOT grant admin/owner permissions or status updates. Back up live rules and review carefully before publishing.
+- Android build version bumped to 1.2 / versionCode 3.
+- Static inline JavaScript syntax check passed. No live Firebase/Firestore or Android APK build test was performed in this environment.

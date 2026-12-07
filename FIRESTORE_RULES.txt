@@ -1,49 +1,55 @@
-Firebase Console > Firestore Database > Rules में नीचे के rules लगाएँ और Publish करें.
-ये rules केवल customer-side appointment और order create करने देते हैं. Public read, update, delete बंद हैं.
-Admin dashboard अभी सुरक्षित रूप से cloud-connected नहीं है; उसे Firebase Authentication के साथ अलग से secure करना होगा.
+PRIME VIBE — CUSTOMER BOOKING / ORDER RULES TEMPLATE
+
+IMPORTANT: Firebase Console > Firestore Database > Rules mein publish karne se pehle apne live rules ka backup lein. Ye template customer-side booking/order access aur public product listing ke liye hai. Ye Super Owner / salon-owner admin permissions implement nahi karta. Admin/owner access ke liye verified role documents + UID-scoped rules alag se banane honge. Existing admin dashboard par in rules ke saath global management kaam nahi karega.
 
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function validPhone(p) {
-      return p is string && p.matches('^[0-9]{10}$');
+    function signedIn() { return request.auth != null; }
+    function ownsRecord() { return signedIn() && resource.data.customerUid == request.auth.uid; }
+    function validPhone(p) { return p is string && p.matches('^[6-9][0-9]{9}$'); }
+
+    match /products/{id} {
+      allow read: if true;
+      allow create, update, delete: if false;
     }
+
     match /appointments/{id} {
-      allow create: if
-        request.resource.data.keys().hasAll([
-          'customerName','phone','serviceName','price','date','time','status','createdAt'
-        ]) &&
-        request.resource.data.customerName is string &&
-        request.resource.data.customerName.size() > 0 &&
+      allow create: if signedIn() &&
+        request.resource.data.customerUid == request.auth.uid &&
+        request.resource.data.keys().hasAll(['customerUid','customerName','phone','serviceName','price','date','time','status','createdAt']) &&
+        request.resource.data.customerName is string && request.resource.data.customerName.size() > 0 &&
         validPhone(request.resource.data.phone) &&
-        request.resource.data.serviceName is string &&
-        request.resource.data.price is number &&
-        request.resource.data.date is string &&
-        request.resource.data.time is string &&
+        request.resource.data.serviceName is string && request.resource.data.serviceName.size() > 0 &&
+        request.resource.data.price is number && request.resource.data.price >= 0 &&
+        request.resource.data.date is string && request.resource.data.time is string &&
         request.resource.data.status == 'pending';
-      allow read, update, delete: if false;
+      allow read: if ownsRecord();
+      allow update, delete: if false;
     }
+
     match /orders/{id} {
-      allow create: if
-        request.resource.data.keys().hasAll([
-          'orderId','customerName','phone','address','paymentMethod',
-          'deliveryMethod','total','items','status','createdAt'
-        ]) &&
-        request.resource.data.customerName is string &&
-        request.resource.data.customerName.size() > 0 &&
+      allow create: if signedIn() &&
+        request.resource.data.customerUid == request.auth.uid &&
+        request.resource.data.keys().hasAll(['orderId','customerUid','customerName','phone','address','paymentMethod','deliveryMethod','total','items','status','createdAt']) &&
+        request.resource.data.customerName is string && request.resource.data.customerName.size() > 0 &&
         validPhone(request.resource.data.phone) &&
-        request.resource.data.address is string &&
-        request.resource.data.address.size() > 5 &&
+        request.resource.data.address is string && request.resource.data.address.size() > 5 &&
         request.resource.data.paymentMethod in ['UPI','Cash on Delivery'] &&
-        request.resource.data.deliveryMethod in ['Courier','Self Shipping'] &&
-        request.resource.data.total is number &&
-        request.resource.data.total > 0 &&
-        request.resource.data.items is list &&
+        request.resource.data.deliveryMethod == 'Courier' &&
+        request.resource.data.total is number && request.resource.data.total > 0 &&
+        request.resource.data.items is list && request.resource.data.items.size() > 0 &&
         request.resource.data.status == 'pending';
-      allow read, update, delete: if false;
+      allow read: if ownsRecord();
+      allow update, delete: if false;
     }
-    match /{document=**} {
-      allow read, write: if false;
-    }
+
+    match /{document=**} { allow read, write: if false; }
   }
 }
+
+NOTES:
+1. Products ko public read milta hai; products ko add/edit karne ka owner/admin workflow is template mein enabled nahi hai.
+2. Customers sirf apni UID wali appointments/orders read kar sakte hain.
+3. Appointment/order status update aur admin/salon-owner access abhi intentionally blocked hai.
+4. Live rules ko bina backup aur owner/admin authorization design ke replace na karein.
