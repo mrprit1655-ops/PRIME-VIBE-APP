@@ -23,3 +23,18 @@ GitHub Actions se APK build:
 - Project ke saare extracted files GitHub repository ke main branch me upload karein.
 - Actions tab me Build PRIME VIBE APK workflow select karke Run workflow karein.
 - Build complete hone par workflow run ke Artifacts section se PRIME-VIBE-debug-apk download karein.
+
+
+IMPORTANT UPDATE:
+- Android WebView ko Internet permission di gayi hai.
+- APK workflow ab saari HTML pages ko assets mein copy karta hai, sirf index.html nahi.
+- salon-profile.html mein Firebase script placement fix ki gayi hai.
+- Customer OTP button ke temporary alert popups hata diye gaye hain.
+
+Abhi bhi production se pehle:
+- Firestore Rules ko actual app ke har feature ke hisaab se secure aur test karna zaroori hai.
+- Is repository ke current Firestore Rules salon profile, salon applications, services aur products ke
+  read/write flows ko allow nahi karte. Isliye in features ko live test karne se pehle Rules update
+  aur security review zaroori hai.
+- Phone OTP ke liye Firebase Console mein Phone provider aur authorized domain sahi configure hona chahiye.
+- Is package ko Play Store-ready ya fully production-secure na samjhein.
