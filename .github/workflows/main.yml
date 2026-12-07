@@ -37,7 +37,7 @@ jobs:
 
           cp AndroidManifest.xml app/src/main/AndroidManifest.xml
           cp MainActivity.kt app/src/main/java/com/primevibe/app/MainActivity.kt
-          cp index.html app/src/main/assets/index.html
+          cp ./*.html app/src/main/assets/
           cp styles.xml app/src/main/res/values/styles.xml
           cp ic_launcher.xml app/src/main/res/drawable/ic_launcher.xml
 
