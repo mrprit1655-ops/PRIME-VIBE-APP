@@ -21,3 +21,8 @@ Important limitations to resolve before production:
   to finish successfully, then download the newest PRIME-VIBE-APK artifact.
 
 Original project files were retained; no old file was intentionally deleted.
+
+
+Navigation update:
+- Home, Search, Booking, Store aur Profile ke bottom navigation links ab alag HTML pages kholte hain.
+- Booking, Store aur Profile pages abhi basic navigation pages hain; unke full backend features abhi connect nahi hain.
