@@ -1,0 +1,23 @@
+PRIME VIBE — UPDATED PROJECT PACKAGE
+
+What was updated:
+- Kept index.html (the approved Home Page design) unchanged.
+- Applied consistent Black & Gold mobile styling to Customer App, Admin Panel,
+  Salon Owner Portal and Salon Profile.
+- Added a common bottom navigation to the supporting pages.
+- Customer salon cards now open the dedicated salon-profile.html page.
+- Increased Android versionCode/versionName for the next APK build.
+
+Important limitations to resolve before production:
+- FIRESTORE_RULES.txt intentionally denies reads and writes for most collections.
+  Therefore several Admin, owner, follower, review and booking-management features
+  will not work until secure role-based Firestore rules are designed and tested.
+- Do not replace Firestore rules with public read/write rules.
+- Firebase Storage is not configured in this package; image upload remains deferred.
+- Phone OTP requires Firebase Authentication configuration and a supported web origin.
+  Test it on the hosted GitHub Pages site before relying on it inside the APK.
+- The APK workflow builds from the HTML files in the repository. After uploading
+  and committing these files to the main branch, wait for the GitHub Actions run
+  to finish successfully, then download the newest PRIME-VIBE-APK artifact.
+
+Original project files were retained; no old file was intentionally deleted.
