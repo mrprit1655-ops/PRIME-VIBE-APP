@@ -1,22 +1,104 @@
-<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090909"><title>Customer Profile | PRIME VIBE</title><style>
+<!DOCTYPE html>
+<html lang="hi"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909"><title>Customer Profile | PRIME VIBE</title>
+<style>
 :root{--bg:#090909;--panel:#171613;--gold:#d8b45a;--line:#39342a;--muted:#aaa}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f3e9;font:16px/1.55 system-ui,Arial,sans-serif;padding-bottom:88px}
-header{padding:18px;border-bottom:1px solid var(--line);background:#090909;position:sticky;top:0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f3e9;font:16px/1.55 system-ui,Arial,sans-serif;padding-bottom:92px}
+header{padding:18px;border-bottom:1px solid var(--line);background:#090909;position:sticky;top:0;z-index:5}
 .brand{font-size:27px;font-weight:950;letter-spacing:3px;color:var(--gold)}
 main{max-width:760px;margin:auto;padding:22px 18px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;margin:18px 0}
-h1{font-size:30px;color:var(--gold);margin:4px 0 14px}p{color:#c5c0b5}
-.btn{display:inline-block;background:var(--gold);color:#111;border-radius:11px;padding:12px 17px;font-weight:800;text-decoration:none;margin:8px 8px 0 0}
-.btn-outline{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:11px;padding:11px 16px;text-decoration:none;margin-top:8px}
-.note{border:1px solid #66532b;background:#241d10;border-radius:14px;padding:15px;color:#eadba8}
+h1,h2{color:var(--gold);margin:4px 0 14px}p{color:#c5c0b5}
+.btn{display:inline-block;background:var(--gold);color:#111;border:0;border-radius:11px;padding:12px 17px;font:inherit;font-weight:800;text-decoration:none;margin:8px 8px 0 0;cursor:pointer}
+.btn-outline{display:inline-block;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:11px;padding:11px 16px;text-decoration:none;margin:8px 8px 0 0;font:inherit;cursor:pointer}
+.note{border:1px solid #66532b;background:#241d10;border-radius:14px;padding:15px;color:#eadba8;margin:12px 0}
+input{width:100%;padding:14px;background:#090909;color:white;border:1px solid #514a3b;border-radius:10px;font:inherit;margin:8px 0 14px}
+.label{display:block;color:#eee;font-weight:600;margin-top:12px}
+.profile-head{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.avatar{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#55431d,#17130c);border:2px solid var(--gold);font-size:30px;color:var(--gold)}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
+.stat{background:#101010;border:1px solid var(--line);border-radius:13px;padding:14px}
+.stat b{display:block;color:var(--gold);font-size:19px}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:20}
 .bottom-nav a{min-width:55px;text-align:center;color:#aaa;font-size:12px;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px}
 .bottom-nav a span{font-size:22px;color:var(--gold)}.bottom-nav a.active{color:var(--gold);font-weight:800}
-</style></head><body><header><div class="brand">PRIME VIBE</div><div style="letter-spacing:2px;color:#ddd;font-size:12px">LUXURY GROOMING • BEAUTY • STYLE</div></header><main>
-<section class="card">
-  <h1>Customer Profile</h1>
-  <p>Apne customer account ke liye mobile number aur password se login ya registration karein.</p>
-  <div class="note">Account login aur registration Search page ke Customer Account section mein available hai.</div>
-  <a class="btn" href="customer-app.html#customerLogin">Open Customer Login</a>
+</style></head><body>
+<header><div class="brand">PRIME VIBE</div><div style="letter-spacing:2px;color:#ddd;font-size:12px">CUSTOMER PROFILE</div></header>
+<main>
+<section class="card" id="loading"><h1>Customer Profile</h1><p>Account check ho raha hai…</p></section>
+<section class="card" id="signedOut" hidden>
+<h1>Welcome to PRIME VIBE</h1><p>Apne account mein login karke profile aur bookings dekhein.</p>
+<div class="note">Customer account banane ya login karne ke liye Search page par jaayein.</div>
+<a class="btn" href="customer-app.html#customerLogin">Open Customer Login</a>
 </section>
-</main><nav class="bottom-nav" aria-label="Main navigation"><a href="index.html"><span>⌂</span>Home</a><a href="customer-app.html"><span>⌕</span>Search</a><a href="booking.html"><span>◷</span>Booking</a><a href="store.html"><span>♧</span>Store</a><a href="profile.html" class="active"><span>♙</span>Profile</a></nav></body></html>
+<section class="card" id="signedIn" hidden>
+<div class="profile-head"><div class="avatar">♙</div><div><h1 id="greeting">My Profile</h1><p id="phoneLabel" style="margin:0">Customer account</p></div></div>
+<div class="stat-grid">
+<div class="stat"><b>Active</b><span>Account status</span></div>
+<div class="stat"><b>PRIME VIBE</b><span>Member</span></div>
+</div>
+<h2>Personal Details</h2>
+<label class="label" for="customerName">Your Name</label>
+<input id="customerName" maxlength="60" placeholder="Apna naam likhein">
+<button class="btn" onclick="saveProfile()">Save Name</button>
+<div id="profileMessage" class="note" role="status">Apna naam add karke profile complete karein.</div>
+<h2>My Activity</h2>
+<a class="btn" href="booking.html">My Bookings</a>
+<a class="btn-outline" href="customer-app.html">Find Salons</a>
+<h2>Account</h2>
+<button class="btn-outline" onclick="logout()">Logout</button>
+</section>
+<section class="card"><h2>PRIME VIBE</h2><p>Look Good. Feel Confident.</p><p class="muted">Aapki salon discovery aur grooming journey ek hi jagah.</p></section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig={
+apiKey:"AIzaSyCELnbDbmhbzXzGeddpTgphhHIcnxW4f38",
+authDomain:"prime-vibe-592ad.firebaseapp.com",
+projectId:"prime-vibe-592ad",
+storageBucket:"prime-vibe-592ad.firebasestorage.app",
+messagingSenderId:"64642254870",
+appId:"1:64642254870:web:6a464f66fada5ecd3e0d37"
+};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const byId=id=>document.getElementById(id);
+function phoneFromUser(user){
+ const email=(user.email||"");
+ const match=email.match(/^mobile_(\d{10})@login\.primevibe\.invalid$/);
+ return match?match[1]:"Email account";
+}
+auth.onAuthStateChanged(user=>{
+ byId("loading").hidden=true;
+ byId("signedOut").hidden=!!user;
+ byId("signedIn").hidden=!user;
+ if(!user)return;
+ const phone=phoneFromUser(user);
+ byId("greeting").textContent=user.displayName||"My Profile";
+ byId("phoneLabel").textContent=phone;
+ byId("customerName").value=user.displayName||"";
+ byId("profileMessage").textContent=user.displayName?"Profile details loaded.":"Apna naam add karke Save Name dabayein.";
+});
+async function saveProfile(){
+ const user=auth.currentUser;
+ if(!user){byId("profileMessage").textContent="Pehle login karein.";return;}
+ const name=byId("customerName").value.trim();
+ if(name.length<2){byId("profileMessage").textContent="Kripya apna naam likhein (kam se kam 2 characters).";return;}
+ try{
+  await user.updateProfile({displayName:name});
+  byId("greeting").textContent=name;
+  byId("profileMessage").textContent="Aapka naam profile mein save ho gaya.";
+ }catch(e){byId("profileMessage").textContent="Naam save nahi hua: "+e.message;}
+}
+async function logout(){
+ try{await auth.signOut();location.href="profile.html";}
+ catch(e){byId("profileMessage").textContent="Logout nahi hua: "+e.message;}
+}
+</script>
+<nav class="bottom-nav" aria-label="Main navigation">
+<a href="index.html"><span>⌂</span>Home</a><a href="customer-app.html"><span>⌕</span>Search</a>
+<a href="booking.html"><span>◷</span>Booking</a><a href="store.html"><span>♧</span>Store</a>
+<a href="profile.html" class="active"><span>♙</span>Profile</a>
+</nav></body></html>

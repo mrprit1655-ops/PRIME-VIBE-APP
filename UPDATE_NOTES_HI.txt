@@ -27,8 +27,18 @@ Navigation update:
 - Home, Search, Booking, Store aur Profile ke bottom navigation links ab alag HTML pages kholte hain.
 - Booking, Store aur Profile pages abhi basic navigation pages hain; unke full backend features abhi connect nahi hain.
 
+PRIME VIBE – Profile Update
 
-Booking update:
-- Salon profile se service select karke booking.html par appointment request bheji ja sakti hai.
-- Customer name, mobile, service, price, date aur time appointments collection mein save hote hain; initial status pending hota hai.
-- Booking save hona deployed Firestore Rules par depend karta hai. Is update mein booking history/status list ka read access enable nahi kiya gaya.
+- Profile page now checks Firebase Authentication state.
+- Logged-in customer can view their mobile login ID, add/update display name, open My Bookings, find salons, and log out.
+- Logged-out customer sees a direct link to Customer Login.
+- Customer name is saved to Firebase Authentication displayName, not stored as a password or plaintext credential in Firestore.
+- This update does not yet connect booking history to a customer account. That requires consistent customer UID linkage in booking records and appropriate Firestore rules.
+
+
+Consolidated page update (Dec 2026):
+- Home shortcuts now open the matching Search, Booking, Store and Profile pages.
+- Booking page uses the full appointment request form.
+- Salon profile Book Now passes salon ID and salon name to the booking form.
+- Existing Firebase project/config and user data are not migrated or deleted.
+- Store product catalogue/payment integration remains pending Firebase product data and payment setup.
