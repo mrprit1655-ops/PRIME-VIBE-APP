@@ -26,3 +26,9 @@ Original project files were retained; no old file was intentionally deleted.
 Navigation update:
 - Home, Search, Booking, Store aur Profile ke bottom navigation links ab alag HTML pages kholte hain.
 - Booking, Store aur Profile pages abhi basic navigation pages hain; unke full backend features abhi connect nahi hain.
+
+
+Booking update:
+- Salon profile se service select karke booking.html par appointment request bheji ja sakti hai.
+- Customer name, mobile, service, price, date aur time appointments collection mein save hote hain; initial status pending hota hai.
+- Booking save hona deployed Firestore Rules par depend karta hai. Is update mein booking history/status list ka read access enable nahi kiya gaya.

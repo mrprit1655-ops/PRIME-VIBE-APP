@@ -98,7 +98,7 @@ input:focus,textarea:focus{outline:1px solid #d8b45a;border-color:#d8b45a}
 .pv-top-link{display:inline-flex;align-items:center;gap:7px;margin:10px 0;color:#d8b45a;text-decoration:none;font-weight:700}
 @media(min-width:700px){.pv-bottom-nav{max-width:760px;left:50%;transform:translateX(-50%);border:1px solid #39342a;border-bottom:0;border-radius:16px 16px 0 0}}
 
-</style>
+.book-service{display:inline-block;margin-top:8px;padding:8px 12px;border-radius:8px;background:#d8b45a;color:#111;text-decoration:none;font-weight:800}\n</style>
 </head>
 
 <body>
@@ -206,7 +206,8 @@ function safe(v){
 }
 
 function bookSalon(){
-  location.href="customer-app.html";
+  const name=el("salonName").textContent||"Salon";
+  location.href="booking.html?salonId="+encodeURIComponent(salonId)+"&salonName="+encodeURIComponent(name);
 }
 
 async function loadProfile(){
@@ -265,9 +266,12 @@ async function loadServices(){
 
     box.innerHTML=snap.docs.map(d=>{
       const x=d.data();
+      const serviceName=x.name||x.serviceName||d.id;
+      const servicePrice=Number(x.price||0);
       return `<div class="item">
-        <b>${safe(x.name||x.serviceName||d.id)}</b>
+        <b>${safe(serviceName)}</b>
         <span class="price">₹${safe(x.price??"—")}</span>
+        <p><a class="book-service" href="booking.html?salonId=${encodeURIComponent(salonId)}&salonName=${encodeURIComponent(el("salonName").textContent)}&serviceName=${encodeURIComponent(serviceName)}&price=${encodeURIComponent(servicePrice)}">Book this service</a></p>
       </div>`;
     }).join("");
 
