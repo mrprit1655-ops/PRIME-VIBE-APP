@@ -44,28 +44,15 @@ input:focus,textarea:focus{outline:1px solid #d8b45a;border-color:#d8b45a}
 <header><div class="brand">PRIME VIBE</div><small>SALON DISCOVERY</small></header>
 <main>
   <section class="card" id="customerLogin">
-  <h2>Customer Login</h2>
-  <p class="muted">Apne mobile number se login karein.</p>
-
+  <h2>Customer Account</h2>
+  <p class="muted">Mobile number aur password se account banayein ya login karein. OTP ki zarurat nahi hai.</p>
   <label>Mobile Number</label>
-  <div style="display:flex;gap:8px">
-    <input value="+91" readonly style="width:75px">
-    <input id="customerPhone" type="tel"
-      maxlength="10" placeholder="10 digit mobile number">
-  </div>
-
-  <div id="recaptcha-container"></div>
-
-  <button onclick="sendCustomerOTP()">Send OTP</button>
-
-  <div id="otpSection" style="display:none">
-    <label>Enter OTP</label>
-    <input id="customerOTP" type="number"
-      placeholder="6 digit OTP">
-    <button onclick="verifyCustomerOTP()">Verify OTP</button>
-  </div>
-
-  <p id="loginMessage" class="notice"></p>
+  <input id="customerPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10 digit mobile number">
+  <label>Password (minimum 6 characters)</label>
+  <input id="customerPassword" type="password" minlength="6" placeholder="Password">
+  <button onclick="registerCustomer()">Create Account</button>
+  <button class="secondary" onclick="loginCustomer()">Login</button>
+  <p id="loginMessage" class="notice">Mobile number verify nahi hoga. Isliye sahi number dalein aur password yaad rakhein. Mobile login ke liye self-service password reset available nahi hai.</p>
 </section>
 <section class="card"><h1>Find your perfect salon.</h1>
 <p class="muted">Apne area ke approved salons dekhein.</p></section>
@@ -131,70 +118,40 @@ allSalons=snap.docs.map(d=>({id:d.id,...d.data()}));render();
 }
 function clearFilter(){el("city").value="";render()}
 loadSalons();
-let customerConfirmation = null;
-let customerRecaptcha = null;
-
-async function sendCustomerOTP() {
-  const phone = el("customerPhone").value.trim();
-  const msg = el("loginMessage");
-
-  if (!/^[6-9]\d{9}$/.test(phone)) {
-    msg.textContent = "Sahi 10 digit mobile number dalein.";
-    return;
-  }
-
-  try {
-    msg.textContent = "OTP bheja ja raha hai...";
-
-    if (!customerRecaptcha) {
-      customerRecaptcha = new firebase.auth.RecaptchaVerifier(
-        "recaptcha-container",
-        { size: "normal" }
-      );
-      await customerRecaptcha.render();
-    }
-
-    customerConfirmation = await firebase.auth()
-      .signInWithPhoneNumber("+91" + phone, customerRecaptcha);
-
-    el("otpSection").style.display = "block";
-    msg.textContent = "OTP bhej diya gaya hai.";
-  } catch (error) {
-    msg.textContent = "Error: " + error.message;
-
-    if (customerRecaptcha) {
-      customerRecaptcha.clear();
-      customerRecaptcha = null;
-    }
-  }
+// Phone number is used as a Firebase Email/Password username alias.
+// This avoids SMS OTP and does not store passwords in Firestore.
+function customerLoginEmail(phone){return "mobile_"+phone+"@login.primevibe.invalid";}
+function validCustomerCredentials(){
+ const phone=el("customerPhone").value.trim();
+ const password=el("customerPassword").value;
+ if(!/^[6-9]\d{9}$/.test(phone)){el("loginMessage").textContent="Sahi 10 digit Indian mobile number dalein.";return null;}
+ if(password.length<6){el("loginMessage").textContent="Password kam se kam 6 characters ka hona chahiye.";return null;}
+ return {phone,password,email:customerLoginEmail(phone)};
 }
+async function registerCustomer(){
+ const c=validCustomerCredentials();if(!c)return;
+ try{
+  await firebase.auth().createUserWithEmailAndPassword(c.email,c.password);
+  el("loginMessage").textContent="Account ban gaya! Ab aap isi mobile number aur password se login kar sakte hain.";
+ }catch(e){
+  el("loginMessage").textContent=e.code==="auth/email-already-in-use"?"Is mobile number ka account pehle se hai. Login karein.":"Account nahi bana: "+e.message;
+ }
+}
+async function loginCustomer(){
+ const c=validCustomerCredentials();if(!c)return;
+ try{
+  await firebase.auth().signInWithEmailAndPassword(c.email,c.password);
+  el("loginMessage").textContent="Login successful! Welcome to PRIME VIBE.";
+ }catch(e){
+  el("loginMessage").textContent=e.code==="auth/user-not-found"?"Account nahi mila. Pehle Create Account karein.":e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"Mobile number ya password galat hai.":"Login nahi hua: "+e.message;
+ }
+}
+firebase.auth().onAuthStateChanged(user=>{
+ if(user && user.email && user.email.endsWith("@login.primevibe.invalid")){
+  el("loginMessage").textContent="Aap PRIME VIBE mein logged in hain.";
+ }
+});
 
-async function verifyCustomerOTP() {
-  const otp = el("customerOTP").value.trim();
-  const msg = el("loginMessage");
-
-  if (!customerConfirmation) {
-    msg.textContent = "Pehle Send OTP karein.";
-    return;
-  }
-
-  if (!/^\d{6}$/.test(otp)) {
-    msg.textContent = "6 digit OTP dalein.";
-    return;
-  }
-
-  try {
-    msg.textContent = "OTP verify ho raha hai...";
-
-    const result = await customerConfirmation.confirm(otp);
-
-    msg.textContent = "Login successful! Welcome to PRIME VIBE.";
-
-    console.log("Customer UID:", result.user.uid);
-  } catch (error) {
-    msg.textContent = "OTP galat hai ya expire ho gaya hai.";
-  }
-  }
 </script>
 
 <nav class="pv-bottom-nav" aria-label="Main navigation">
