@@ -1,221 +1,295 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PRIME VIBE | Customer App</title>
-<style>
-:root{--bg:#090909;--panel:#171717;--gold:#d8b45a;--line:#39342a;--muted:#aaa}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f3e9;font:16px/1.5 system-ui,Arial}
-header{padding:18px 5%;border-bottom:1px solid var(--line);background:#090909}
-.brand{font-size:25px;font-weight:900;letter-spacing:3px;color:var(--gold)}
-main{max-width:950px;margin:auto;padding:22px 5% 60px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}
-h1,h2{color:var(--gold)}.muted{color:var(--muted)}
-input{width:100%;padding:14px;background:#090909;color:white;border:1px solid #514a3b;border-radius:9px;font:inherit;margin:8px 0 14px}
-button{padding:12px 16px;background:var(--gold);color:#111;border:0;border-radius:9px;font-weight:800}
-.secondary{background:transparent;border:1px solid var(--gold);color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.salon{background:#111;border:1px solid var(--line);border-radius:14px;padding:17px}
-.notice{padding:13px;border:1px solid #69552b;border-radius:9px;background:#211b0d;color:#f0dca8;margin:12px 0}
-.pill{color:var(--gold);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:12px}
-a{color:var(--gold)}
-
-/* PRIME VIBE shared mobile luxury polish */
-:root{color-scheme:dark}
-html{scroll-behavior:smooth}
-body{padding-bottom:82px!important}
-header{position:sticky;top:0;z-index:30;background:rgba(9,9,9,.96)!important;backdrop-filter:blur(12px)}
-button,a,input,textarea{ -webkit-tap-highlight-color:transparent }
-button{cursor:pointer;transition:transform .15s ease,filter .15s ease}
-button:active{transform:scale(.98)}
-input:focus,textarea:focus{outline:1px solid #d8b45a;border-color:#d8b45a}
-.card,.salon,.feature,.profile{box-shadow:0 10px 28px rgba(0,0,0,.18)}
-.pv-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-around;gap:4px;padding:9px 4px calc(9px + env(safe-area-inset-bottom));background:rgba(17,17,17,.98);border-top:1px solid #39342a;backdrop-filter:blur(12px)}
-.pv-bottom-nav a{min-width:54px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#aaa;text-decoration:none;font-size:10px}
-.pv-bottom-nav a span{font-size:21px;color:#d8b45a;line-height:1.2}
-.pv-bottom-nav a.active{color:#d8b45a;font-weight:800}
-.pv-top-link{display:inline-flex;align-items:center;gap:7px;margin:10px 0;color:#d8b45a;text-decoration:none;font-weight:700}
-@media(min-width:700px){.pv-bottom-nav{max-width:760px;left:50%;transform:translateX(-50%);border:1px solid #39342a;border-bottom:0;border-radius:16px 16px 0 0}}
-
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>PRIME VIBE | Customer App</title>
+  <style>
+    :root{--bg:#090909;--panel:#171613;--panel2:#211b10;--gold:#d8b45a;--gold2:#f0d58a;--line:#39352a;--muted:#aaa69c;--white:#f7f4ed;--danger:#ff7777;--ok:#8ed6a2}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font:16px/1.55 system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding-bottom:88px}
+    header{position:sticky;top:0;z-index:10;background:rgba(9,9,9,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 18px}
+    .brand{font-size:27px;font-weight:900;letter-spacing:4px;color:var(--gold);line-height:1.2}.tag{font-size:11px;letter-spacing:3px;color:#ddd;margin-top:5px}
+    main{max-width:760px;margin:auto;padding:18px 16px}.view{display:none}.view.active{display:block}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;margin:14px 0;box-shadow:0 10px 28px #0005}
+    .hero{background:radial-gradient(circle at 90% 10%,#4b3914 0,transparent 45%),linear-gradient(135deg,#1b1913,#111);padding:28px 22px}
+    h1,h2,h3{line-height:1.2;margin:0 0 14px}h1{font-size:34px}h2{font-size:25px;color:var(--gold)}h3{font-size:18px;color:var(--gold2)}
+    p{color:#c5c0b5;margin:10px 0 18px}.gold{color:var(--gold)}.muted{color:var(--muted)}
+    button,.btn{border:1px solid var(--gold);border-radius:12px;padding:13px 17px;font-weight:800;font-size:15px;background:var(--gold);color:#17130a;cursor:pointer}
+    button.secondary{background:transparent;color:var(--gold)}button:disabled{opacity:.5;cursor:not-allowed}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.field{margin:14px 0}.field label{display:block;margin-bottom:7px;color:#eee;font-weight:600}
+    input,select,textarea{width:100%;padding:15px;background:#090909;border:1px solid #514a3b;border-radius:11px;color:white;font:inherit;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--gold)}input::placeholder{color:#777}
+    .notice{padding:13px 15px;border:1px solid #69552b;background:#211b10;border-radius:12px;color:#e9d89f;margin:14px 0}
+    .status{min-height:24px;margin:10px 0;color:var(--gold2);font-size:14px}.status.error{color:var(--danger)}.status.success{color:var(--ok)}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tabs button{flex:1;min-width:125px}
+    .hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .tile{background:#211f19;border:1px solid var(--line);border-radius:15px;padding:17px;text-align:center}.tile strong{display:block;color:var(--gold);font-size:17px}
+    .bottom{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;justify-content:space-around;background:#111;border-top:1px solid var(--line);padding:9px 3px calc(9px + env(safe-area-inset-bottom))}
+    .bottom button{border:0;background:transparent;color:#aaa;padding:5px 8px;font-size:12px;font-weight:500;min-width:54px}.bottom button span{display:block;font-size:21px;color:var(--gold);line-height:1.4}.bottom button.active{color:var(--gold);font-weight:800}
+    .small{font-size:12px}.divider{height:1px;background:var(--line);margin:18px 0}
+    @media(min-width:650px){main{padding:26px}.hero{padding:38px}.brand{font-size:30px}}
+  </style>
 </head>
 <body>
-<header><div class="brand">PRIME VIBE</div><small>SALON DISCOVERY</small></header>
+<header>
+  <div class="brand">PRIME VIBE</div>
+  <div class="tag">LUXURY GROOMING • BEAUTY • STYLE</div>
+</header>
+
 <main>
-  <section class="card" id="customerLogin">
-  <h2>Customer Account</h2>
-  <p class="muted">Mobile + Password ya Email + Password se account banayein / login karein.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
-    <button type="button" id="mobileTab" onclick="showLoginMode('mobile')">Mobile Login</button>
-    <button type="button" class="secondary" id="emailTab" onclick="showLoginMode('email')">Email Login</button>
-  </div>
-  <div id="mobileLoginPanel">
-    <label for="customerPhone">Mobile Number</label>
-    <input id="customerPhone" type="tel" maxlength="10" inputmode="numeric" autocomplete="tel" placeholder="10 digit mobile number">
-    <label for="customerPassword">Password (minimum 6 characters)</label>
-    <input id="customerPassword" type="password" minlength="6" autocomplete="current-password" placeholder="Password">
-    <button type="button" onclick="registerCustomer('mobile')">Create Account</button>
-    <button type="button" class="secondary" onclick="loginCustomer('mobile')">Login</button>
-    <p class="muted" style="font-size:13px">Mobile login mein OTP nahi aayega. Isliye number ki ownership verify nahi hoti aur mobile-password account ka self-service password reset available nahi hai.</p>
-  </div>
-  <div id="emailLoginPanel" hidden>
-    <label for="customerEmail">Email Address</label>
-    <input id="customerEmail" type="email" autocomplete="email" placeholder="name@example.com">
-    <label for="emailPassword">Password (minimum 6 characters)</label>
-    <input id="emailPassword" type="password" minlength="6" autocomplete="current-password" placeholder="Password">
-    <button type="button" onclick="registerCustomer('email')">Create Account</button>
-    <button type="button" class="secondary" onclick="loginCustomer('email')">Login</button>
-    <button type="button" class="secondary" onclick="resetEmailPassword()">Forgot Password?</button>
-  </div>
-  <button type="button" class="secondary" id="customerLogout" onclick="logoutCustomer()" hidden>Logout</button>
-  <p id="loginMessage" class="notice" role="status">Apna login method chunein. Password Firebase Authentication mein manage hota hai; Firestore mein password save nahi hota.</p>
-</section>
-<section class="card"><h1>Find your perfect salon.</h1>
-<p class="muted">Apne area ke approved salons dekhein.</p></section>
-<section class="card"><h2>Salons near you</h2>
-<label>City / Area</label>
-<input id="city" placeholder="Jaise: Chhoti Sadri, Pratapgarh">
-<button onclick="loadSalons()">Search salons</button>
-<button class="secondary" onclick="clearFilter()">Show all</button>
-<div id="message" class="notice">Approved salons load ho rahe hain…</div>
-<div id="salons" class="grid"></div>
-<div id="salonProfile" class="card" style="display:none"></div>
-</section>
-<p class="muted">Salon owner hain? <a href="prime-vibe-salon-owner-portal.html">Register your salon</a></p>
+  <section id="home" class="view active">
+    <div class="card hero">
+      <div class="tag gold">WELCOME TO PRIME VIBE</div>
+      <h1>LOOK GOOD.<br><span class="gold">FEEL CONFIDENT.</span></h1>
+      <p>Apne style ke liye best salon khojiye. Services dekhiye aur apna next look choose kijiye.</p>
+      <div class="actions"><button onclick="showView('search')">Explore Salons ↗</button><button class="secondary" onclick="showView('salonJoin')">Join as Salon</button></div>
+    </div>
+    <h2>Discover PRIME VIBE</h2>
+    <div class="grid">
+      <div class="tile">✂️<strong>Hair Style</strong></div><div class="tile">♛<strong>Beard</strong></div>
+      <div class="tile">✦<strong>Facial</strong></div><div class="tile">◇<strong>Hair Spa</strong></div>
+    </div>
+    <div class="card"><h2>Premium Salon Experience</h2><p>Salon discovery, appointment booking aur grooming essentials — sab ek jagah.</p><button onclick="showView('search')">Find a Salon</button></div>
+  </section>
+
+  <section id="search" class="view">
+    <h2>Salon Discovery</h2>
+    <div class="card">
+      <h3>Customer Account</h3>
+      <p>Mobile + Password ya Email + Password se account banayein / login karein.</p>
+      <div class="tabs">
+        <button id="mobileTab" onclick="setAuthMode('mobile')">Mobile Login</button>
+        <button id="emailTab" class="secondary" onclick="setAuthMode('email')">Email Login</button>
+      </div>
+      <div id="mobilePanel">
+        <div class="field"><label for="mobileName">Full Name (new account)</label><input id="mobileName" autocomplete="name" placeholder="Apna naam"></div>
+        <div class="field"><label for="mobileNumber">Mobile Number</label><input id="mobileNumber" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 digit mobile number"></div>
+        <div class="field"><label for="mobilePassword">Password (minimum 8 characters)</label><input id="mobilePassword" type="password" minlength="8" autocomplete="current-password" placeholder="Password"></div>
+        <div id="otpPanel" class="hidden">
+          <div class="notice">Aapke mobile par bheja gaya OTP enter karein.</div>
+          <div class="field"><label for="mobileOtp">6 digit OTP</label><input id="mobileOtp" inputmode="numeric" maxlength="6" placeholder="OTP"></div>
+          <button onclick="verifyMobileOtp()">Verify OTP & Create Account</button>
+        </div>
+        <div id="mobileActions" class="actions">
+          <button onclick="startMobileRegistration()">Create Account (OTP)</button>
+          <button class="secondary" onclick="loginMobile()">Login</button>
+        </div>
+        <div class="actions"><button class="secondary" onclick="startMobileReset()">Forgot Mobile Password?</button></div>
+        <div id="mobileResetPanel" class="hidden">
+          <div class="notice">Password reset ke liye mobile OTP verify karein.</div>
+          <div class="field"><label for="newMobilePassword">New Password</label><input id="newMobilePassword" type="password" minlength="8" placeholder="Naya password"></div>
+          <div class="field"><label for="resetOtp">OTP</label><input id="resetOtp" inputmode="numeric" maxlength="6" placeholder="6 digit OTP"></div>
+          <button onclick="finishMobileReset()">Verify OTP & Reset Password</button>
+        </div>
+      </div>
+      <div id="emailPanel" class="hidden">
+        <div class="field"><label for="emailName">Full Name (new account)</label><input id="emailName" autocomplete="name" placeholder="Apna naam"></div>
+        <div class="field"><label for="customerEmail">Email Address</label><input id="customerEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+        <div class="field"><label for="emailPassword">Password (minimum 8 characters)</label><input id="emailPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Password"></div>
+        <div class="actions"><button onclick="registerEmail()">Create Account</button><button class="secondary" onclick="loginEmail()">Login</button></div>
+        <button class="secondary" onclick="resetEmailPassword()">Forgot Email Password?</button>
+      </div>
+      <div id="recaptcha-container"></div>
+      <div id="authStatus" class="status" role="status" aria-live="polite"></div>
+      <button id="logoutButton" class="secondary hidden" onclick="logoutCustomer()">Logout</button>
+      <div class="notice small">Password Firebase Authentication mein manage hota hai. PRIME VIBE app password ko Firestore mein save nahi karti. Mobile registration aur mobile password reset ke liye OTP zaroori hai.</div>
+    </div>
+    <div class="card"><h3>Find your perfect salon</h3><p>Approved salons ki listing yahan Firebase se connect hone ke baad dikhai jayegi.</p><div id="salonList" class="muted">Salon catalogue abhi load nahi hua hai.</div></div>
+  </section>
+
+  <section id="booking" class="view">
+    <h2>Book Your Appointment</h2>
+    <div class="card">
+      <h3>Book Appointment</h3>
+      <p>Salon aur service confirm karke apni pasand ki date aur time chunein.</p>
+      <div class="notice">Pehle Search se salon select karein. Booking save karne ke liye customer login zaroori hai.</div>
+      <div class="field"><label for="bookingSalon">Salon Name / Salon ID</label><input id="bookingSalon" placeholder="Salon select karein"></div>
+      <div class="field"><label for="bookingName">Your Name</label><input id="bookingName" placeholder="Apna naam"></div>
+      <div class="field"><label for="bookingPhone">Mobile Number</label><input id="bookingPhone" type="tel" maxlength="10" placeholder="10 digit mobile number"></div>
+      <div class="field"><label for="bookingService">Service</label><input id="bookingService" placeholder="Jaise Haircut"></div>
+      <div class="field"><label for="bookingDate">Date</label><input id="bookingDate" type="date"></div>
+      <div class="field"><label for="bookingTime">Time</label><input id="bookingTime" type="time"></div>
+      <button onclick="saveBooking()">Request Appointment</button>
+      <div id="bookingStatus" class="status"></div>
+    </div>
+  </section>
+
+  <section id="store" class="view">
+    <h2>PRIME VIBE Store</h2>
+    <div class="card"><h3>Grooming Essentials</h3><p>Salon products aur grooming essentials ka section.</p><div class="notice">Product catalogue aur online ordering ko admin product data aur payment gateway se connect karna baaki hai.</div><button onclick="showView('search')">Explore Salons</button></div>
+  </section>
+
+  <section id="profile" class="view">
+    <h2>Customer Profile</h2>
+    <div class="card">
+      <h3 id="profileTitle">Welcome to PRIME VIBE</h3>
+      <p id="profileDescription">Apne account mein login karke profile aur bookings dekhein.</p>
+      <div id="profileDetails" class="notice">Customer account banane ya login karne ke liye Search page par jaayein.</div>
+      <div class="actions"><button onclick="showView('search')">Open Customer Login</button><button id="profileLogout" class="secondary hidden" onclick="logoutCustomer()">Logout</button></div>
+    </div>
+    <div class="card"><h3>My Bookings</h3><div id="myBookings" class="muted">Login karne ke baad bookings yahan dikhengi.</div></div>
+  </section>
+
+  <section id="salonJoin" class="view">
+    <h2>Join as Salon</h2><div class="card"><h3>Salon Registration</h3><p>Salon owner registration aur approval workflow admin portal se manage hoga.</p><div class="notice">Salon applications owner approval ke baad hi public listing mein dikhni chahiye.</div></div>
+  </section>
 </main>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+
+<nav class="bottom" aria-label="Main navigation">
+  <button class="active" data-view="home" onclick="showView('home')"><span>⌂</span>Home</button>
+  <button data-view="search" onclick="showView('search')"><span>⌕</span>Search</button>
+  <button data-view="booking" onclick="showView('booking')"><span>◷</span>Booking</button>
+  <button data-view="store" onclick="showView('store')"><span>♧</span>Store</button>
+  <button data-view="profile" onclick="showView('profile')"><span>♙</span>Profile</button>
+</nav>
+
+<!-- Firebase compat SDKs. Replace firebaseConfig values below with the config from your PRIME VIBE Firebase project. -->
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script>
-const firebaseConfig={
-apiKey: "AIzaSyCELnbDbmhbzXzGeddpTgphhHIcnxW4f38",
-authDomain:"prime-vibe-592ad.firebaseapp.com",
-projectId:"prime-vibe-592ad",
-storageBucket:"prime-vibe-592ad.firebasestorage.app",
-messagingSenderId:"64642254870",
-appId:"1:64642254870:web:6a464f66fada5ecd3e0d37"
+const firebaseConfig = {
+  apiKey: "PASTE_YOUR_FIREBASE_API_KEY",
+  authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_YOUR_PROJECT_ID",
+  storageBucket: "PASTE_YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID",
+  appId: "PASTE_YOUR_APP_ID"
 };
-if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-const db=firebase.firestore();
-let allSalons=[];
-const el=id=>document.getElementById(id);
-function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function render(){
-const q=el("city").value.trim().toLowerCase();
-const list=allSalons.filter(s=>!q||String(s.city||"").toLowerCase().includes(q)||String(s.address||"").toLowerCase().includes(q));
-el("salons").innerHTML=list.map(s=>'<article class="salon" onclick="openSalon(\''+s.id+'\')" style="cursor:pointer"><span class="pill">APPROVED SALON</span><h3>'+safe(s.salonName||"Salon")+'</h3><p>'+safe(s.city||"")+'</p><p>'+safe(s.address||"Address not provided")+'</p></article>').join("");
-el("message").textContent=list.length?list.length+" approved salon(s) mile.":"Is area mein abhi koi approved salon nahi mila.";
-}
-function openSalon(id){
-  const s=allSalons.find(x=>x.id===id);
-  if(!s)return;
-  location.href="salon-profile.html?id="+encodeURIComponent(id);
 
-  el("salonProfile").style.display="block";
-  el("salonProfile").innerHTML=
-    '<button class="secondary" onclick="document.getElementById(\'salonProfile\').style.display=\'none\'">← Back</button>'+
-    '<h2>'+safe(s.salonName||"Salon")+'</h2>'+
-    '<p>'+safe(s.city||"")+'</p>'+
-    '<p>'+safe(s.bio||"Salon details not available")+'</p>'+
-    '<p>Address: '+safe(s.address||"Not provided")+'</p>'+
-    '<p>Mobile: '+safe(s.phone||"Not provided")+'</p>'+
-    '<p>Followers: '+Number(s.followers||0)+'</p>'+
-    '<p>Rating: '+Number(s.rating||0)+' ⭐</p>'+
-    '<p>Reviews: '+Number(s.reviewCount||0)+'</p>';
-
-  el("salonProfile").scrollIntoView({behavior:"smooth"});
+let auth = null, db = null, confirmationResult = null, resetConfirmation = null;
+let authMode = "mobile", pendingPhone = "", recaptchaVerifier = null;
+const $ = id => document.getElementById(id);
+function status(message, type=""){const el=$("authStatus");el.textContent=message;el.className="status "+type;}
+function bookingStatus(message,type=""){const el=$("bookingStatus");el.textContent=message;el.className="status "+type;}
+function ready(){if(!auth||!db){status("Firebase config abhi set nahi hai. firebaseConfig mein apne project ki details paste karein.","error");return false;}return true;}
+function normalizePhone(v){return (v||"").replace(/\D/g,"").slice(-10);}
+function mobileAlias(phone){return "91"+phone+"@mobile.primevibe.invalid";}
+function showView(id){
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
+  document.querySelectorAll(".bottom button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
+  window.scrollTo({top:0,behavior:"smooth"});
 }
-  async function loadSalons(){
-el("message").textContent="Salons load ho rahe hain…";
-try{
-const snap=await db.collection("salons").where("status","==","approved").get();
-allSalons=snap.docs.map(d=>({id:d.id,...d.data()}));render();
-}catch(e){el("message").textContent="Salons load nahi hue: "+e.message+". Firestore Rules check karne honge."}
+function setAuthMode(mode){
+  authMode=mode;$("mobilePanel").classList.toggle("hidden",mode!=="mobile");$("emailPanel").classList.toggle("hidden",mode!=="email");
+  $("mobileTab").classList.toggle("secondary",mode!=="mobile");$("emailTab").classList.toggle("secondary",mode!=="email");status("");
 }
-function clearFilter(){el("city").value="";render()}
-loadSalons();
-// Mobile login uses a Firebase Auth email alias. Passwords are never written to Firestore.
-const customerAuth = firebase.auth();
-function customerLoginEmail(phone){return "mobile_"+phone+"@login.primevibe.invalid";}
-function showLoginMode(mode){
- const mobile=mode==="mobile";
- el("mobileLoginPanel").hidden=!mobile;
- el("emailLoginPanel").hidden=mobile;
- el("mobileTab").classList.toggle("secondary",!mobile);
- el("emailTab").classList.toggle("secondary",mobile);
+function getPhone(){const p=normalizePhone($("mobileNumber").value);if(p.length!==10)throw new Error("Sahi 10 digit mobile number enter karein.");return "+91"+p;}
+function ensureRecaptcha(){
+  if(recaptchaVerifier){try{recaptchaVerifier.clear();}catch(e){}recaptchaVerifier=null;}
+  recaptchaVerifier=new firebase.auth.RecaptchaVerifier("recaptcha-container",{size:"normal"});
+  return recaptchaVerifier.render();
 }
-function setLoginMessage(message){el("loginMessage").textContent=message;}
-function validMobileCredentials(){
- const phone=el("customerPhone").value.trim();
- const password=el("customerPassword").value;
- if(!/^[6-9]\d{9}$/.test(phone)){setLoginMessage("Sahi 10 digit Indian mobile number dalein.");return null;}
- if(password.length<6){setLoginMessage("Password kam se kam 6 characters ka hona chahiye.");return null;}
- return {phone,password,email:customerLoginEmail(phone)};
+async function startMobileRegistration(){
+  try{
+    if(!ready())return;
+    const phone=getPhone(),name=$("mobileName").value.trim(),password=$("mobilePassword").value;
+    if(!name)throw new Error("Apna naam enter karein.");
+    if(password.length<8)throw new Error("Password kam se kam 8 characters ka hona chahiye.");
+    pendingPhone=phone;await ensureRecaptcha();
+    confirmationResult=await auth.signInWithPhoneNumber(phone,recaptchaVerifier);
+    $("otpPanel").classList.remove("hidden");$("mobileActions").classList.add("hidden");
+    status("OTP bhej diya gaya hai. SMS check karein.","success");
+  }catch(e){status(errorText(e),"error");}
 }
-function validEmailCredentials(){
- const email=el("customerEmail").value.trim().toLowerCase();
- const password=el("emailPassword").value;
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setLoginMessage("Sahi email address dalein.");return null;}
- if(password.length<6){setLoginMessage("Password kam se kam 6 characters ka hona chahiye.");return null;}
- return {email,password};
+async function verifyMobileOtp(){
+  try{
+    if(!confirmationResult)throw new Error("Pehle OTP bhejein.");
+    const code=$("mobileOtp").value.trim();if(!/^\d{6}$/.test(code))throw new Error("6 digit OTP enter karein.");
+    const name=$("mobileName").value.trim(),password=$("mobilePassword").value;
+    const credential=await confirmationResult.confirm(code);
+    const user=credential.user;
+    const emailCredential=firebase.auth.EmailAuthProvider.credential(mobileAlias(normalizePhone(pendingPhone)),password);
+    await user.linkWithCredential(emailCredential);
+    await user.updateProfile({displayName:name});
+    await db.collection("customers").doc(user.uid).set({uid:user.uid,name,phone:pendingPhone,phoneVerified:true,loginMethods:["phone","password"],createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    resetAuthForms();status("Mobile verify ho gaya aur account ban gaya. Ab mobile + password se login kar sakte hain.","success");
+    renderUser(user);
+  }catch(e){status(errorText(e),"error");}
 }
-async function saveCustomerRecord(user, extra={}){
- const phone=extra.phone || (user.email||"").match(/^mobile_([6-9]\d{9})@login\.primevibe\.invalid$/)?.[1] || null;
- await db.collection("customers").doc(user.uid).set({
-  uid:user.uid,
-  email: user.email && !user.email.endsWith("@login.primevibe.invalid") ? user.email : null,
-  phone: phone,
-  displayName: user.displayName || extra.displayName || "",
-  authMethod: phone ? "mobile-password" : "email-password",
-  updatedAt: firebase.firestore.FieldValue.serverTimestamp()
- },{merge:true});
+async function loginMobile(){
+  try{if(!ready())return;const p=getPhone(),pw=$("mobilePassword").value;if(!pw)throw new Error("Password enter karein.");
+    const result=await auth.signInWithEmailAndPassword(mobileAlias(normalizePhone(p)),pw);await loadCustomer(result.user);status("Login successful.","success");
+  }catch(e){status(errorText(e),"error");}
 }
-async function registerCustomer(mode){
- const c=mode==="email"?validEmailCredentials():validMobileCredentials();if(!c)return;
- try{
-  const credential=await customerAuth.createUserWithEmailAndPassword(c.email,c.password);
-  await saveCustomerRecord(credential.user,{phone:c.phone||null});
-  setLoginMessage("Account ban gaya! Aap PRIME VIBE mein logged in hain. Profile complete karne ke liye Profile tab kholein.");
- }catch(e){
-  setLoginMessage(e.code==="auth/email-already-in-use"?"Is login ID ka account pehle se hai. Login karein.":e.code==="auth/weak-password"?"Password kam se kam 6 characters ka rakhein.":"Account nahi bana: "+e.message);
- }
+async function registerEmail(){
+  try{if(!ready())return;const name=$("emailName").value.trim(),email=$("customerEmail").value.trim(),pw=$("emailPassword").value;
+    if(!name)throw new Error("Apna naam enter karein.");if(pw.length<8)throw new Error("Password kam se kam 8 characters ka hona chahiye.");
+    const result=await auth.createUserWithEmailAndPassword(email,pw);await result.user.updateProfile({displayName:name});
+    await db.collection("customers").doc(result.user.uid).set({uid:result.user.uid,name,email,loginMethods:["email"],createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    renderUser(result.user);status("Email account ban gaya.","success");
+  }catch(e){status(errorText(e),"error");}
 }
-async function loginCustomer(mode){
- const c=mode==="email"?validEmailCredentials():validMobileCredentials();if(!c)return;
- try{
-  const credential=await customerAuth.signInWithEmailAndPassword(c.email,c.password);
-  await saveCustomerRecord(credential.user,{phone:c.phone||null});
-  setLoginMessage("Login successful! Welcome to PRIME VIBE.");
- }catch(e){
-  setLoginMessage(e.code==="auth/user-not-found"?"Account nahi mila. Pehle Create Account karein.":e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"Login ID ya password galat hai.":"Login nahi hua: "+e.message);
- }
+async function loginEmail(){
+  try{if(!ready())return;const email=$("customerEmail").value.trim(),pw=$("emailPassword").value;
+    const result=await auth.signInWithEmailAndPassword(email,pw);await loadCustomer(result.user);status("Login successful.","success");
+  }catch(e){status(errorText(e),"error");}
 }
 async function resetEmailPassword(){
- const email=el("customerEmail").value.trim().toLowerCase();
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setLoginMessage("Password reset ke liye pehle sahi email address dalein.");return;}
- try{await customerAuth.sendPasswordResetEmail(email);setLoginMessage("Password reset link aapke email par bhej diya gaya hai.");}
- catch(e){setLoginMessage("Reset email nahi bheja: "+e.message);}
+  try{if(!ready())return;const email=$("customerEmail").value.trim();if(!email)throw new Error("Pehle email address enter karein.");
+    await auth.sendPasswordResetEmail(email);status("Password reset link aapke email par bhej diya gaya hai.","success");
+  }catch(e){status(errorText(e),"error");}
 }
-async function logoutCustomer(){
- try{await customerAuth.signOut();setLoginMessage("Aap logout ho gaye hain.");}
- catch(e){setLoginMessage("Logout nahi hua: "+e.message);}
+async function startMobileReset(){
+  try{if(!ready())return;const phone=getPhone();pendingPhone=phone;await ensureRecaptcha();
+    resetConfirmation=await auth.signInWithPhoneNumber(phone,recaptchaVerifier);
+    $("mobileResetPanel").classList.remove("hidden");status("Password reset OTP bhej diya gaya hai.","success");
+  }catch(e){status(errorText(e),"error");}
 }
-customerAuth.onAuthStateChanged(user=>{
- el("customerLogout").hidden=!user;
- if(user){
-  const mobile=(user.email||"").match(/^mobile_([6-9]\d{9})@login\.primevibe\.invalid$/);
-  setLoginMessage("Aap PRIME VIBE mein logged in hain. "+(mobile?"Mobile account":"Email account")+".");
- }
+async function finishMobileReset(){
+  try{
+    if(!resetConfirmation)throw new Error("Pehle Forgot Mobile Password par click karke OTP bhejein.");
+    const code=$("resetOtp").value.trim(),newPw=$("newMobilePassword").value;
+    if(!/^\d{6}$/.test(code))throw new Error("6 digit OTP enter karein.");
+    if(newPw.length<8)throw new Error("Naya password kam se kam 8 characters ka hona chahiye.");
+    const result=await resetConfirmation.confirm(code);
+    await result.user.updatePassword(newPw);
+    await db.collection("customers").doc(result.user.uid).set({phone:pendingPhone,phoneVerified:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    $("mobileResetPanel").classList.add("hidden");status("Mobile password successfully reset ho gaya.","success");renderUser(result.user);
+  }catch(e){status(errorText(e),"error");}
+}
+async function loadCustomer(user){
+  let data={};try{const snap=await db.collection("customers").doc(user.uid).get();if(snap.exists)data=snap.data();}catch(e){}
+  renderUser(user,data);await loadBookings(user);
+}
+function renderUser(user,data={}){
+  $("profileTitle").textContent="Welcome, "+(data.name||user.displayName||"Customer");
+  $("profileDescription").textContent="Aapka PRIME VIBE customer account active hai.";
+  $("profileDetails").innerHTML="";
+  const lines=[["Name",data.name||user.displayName||"—"],["Email",user.email||data.email||"Not added"],["Mobile",data.phone||user.phoneNumber||"Not added"],["Account ID",user.uid]];
+  lines.forEach(([k,v])=>{const row=document.createElement("div");row.textContent=k+": "+v;$("profileDetails").appendChild(row);});
+  $("logoutButton").classList.remove("hidden");$("profileLogout").classList.remove("hidden");
+}
+async function logoutCustomer(){if(!auth)return;try{await auth.signOut();$("profileTitle").textContent="Welcome to PRIME VIBE";$("profileDescription").textContent="Apne account mein login karke profile aur bookings dekhein.";$("profileDetails").textContent="Customer account banane ya login karne ke liye Search page par jaayein.";$("myBookings").textContent="Login karne ke baad bookings yahan dikhengi.";$("logoutButton").classList.add("hidden");$("profileLogout").classList.add("hidden");status("Logout ho gaya.");}catch(e){status(errorText(e),"error");}}
+function resetAuthForms(){$("otpPanel").classList.add("hidden");$("mobileActions").classList.remove("hidden");$("mobileResetPanel").classList.add("hidden");confirmationResult=null;resetConfirmation=null;}
+async function saveBooking(){
+  try{
+    if(!ready())return;const user=auth.currentUser;if(!user){bookingStatus("Booking ke liye pehle customer login karein.","error");showView("search");return;}
+    const payload={customerUid:user.uid,customerName:$("bookingName").value.trim(),phone:normalizePhone($("bookingPhone").value),salonNameOrId:$("bookingSalon").value.trim(),service:$("bookingService").value.trim(),date:$("bookingDate").value,time:$("bookingTime").value,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+    if(!payload.salonNameOrId||!payload.customerName||payload.phone.length!==10||!payload.service||!payload.date||!payload.time)throw new Error("Booking ke sabhi fields sahi se bharein.");
+    await db.collection("appointments").add(payload);bookingStatus("Appointment request submit ho gayi.","success");await loadBookings(user);
+  }catch(e){bookingStatus(errorText(e),"error");}
+}
+async function loadBookings(user){
+  if(!db||!user)return;
+  try{const snap=await db.collection("appointments").where("customerUid","==",user.uid).limit(20).get();$("myBookings").innerHTML="";
+    if(snap.empty){$("myBookings").textContent="Abhi koi booking nahi hai.";return;}
+    snap.forEach(doc=>{const d=doc.data(),el=document.createElement("div");el.className="notice";el.textContent=(d.salonNameOrId||"Salon")+" • "+(d.service||"Service")+" • "+(d.date||"")+" "+(d.time||"")+" • "+(d.status||"pending");$("myBookings").appendChild(el);});
+  }catch(e){$("myBookings").textContent="Bookings load nahi ho sakin. Firestore rules check karein.";}
+}
+function errorText(e){
+  const code=e&&e.code||"";
+  const map={"auth/invalid-credential":"Mobile/email ya password galat hai.","auth/user-not-found":"Account nahi mila.","auth/wrong-password":"Password galat hai.","auth/email-already-in-use":"Is login ID se account pehle se bana hai.","auth/credential-already-in-use":"Yeh mobile/email kisi doosre account se linked hai.","auth/weak-password":"Password aur strong rakhein (minimum 8 characters).","auth/invalid-phone-number":"Mobile number sahi nahi hai.","auth/too-many-requests":"Bahut attempts hue. Thodi der baad try karein.","auth/code-expired":"OTP expire ho gaya. Naya OTP mangayein.","auth/invalid-verification-code":"OTP galat hai.","auth/network-request-failed":"Internet connection check karein.","auth/operation-not-allowed":"Firebase Console mein required sign-in provider enable karein."};
+  return map[code]||((e&&e.message)||"Kuch galat hua. Dobara try karein.");
+}
+window.addEventListener("load",()=>{
+  try{
+    if(firebaseConfig.apiKey.startsWith("PASTE_")){status("Firebase config add karna baaki hai. Apne project ki config values paste karein.","error");return;}
+    firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();
+    auth.onAuthStateChanged(user=>{if(user)loadCustomer(user);});
+  }catch(e){status("Firebase initialize nahi hua: "+e.message,"error");}
 });
 </script>
-
-<nav class="pv-bottom-nav" aria-label="Main navigation">
-  <a href="index.html"><span>⌂</span>Home</a>
-  <a class="active" href="customer-app.html"><span>⌕</span>Search</a>
-  <a href="booking.html"><span>◷</span>Booking</a>
-  <a href="store.html"><span>♧</span>Store</a>
-  <a href="profile.html"><span>♙</span>Profile</a>
-</nav>
 </body>
 </html>
