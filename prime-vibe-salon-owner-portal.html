@@ -82,6 +82,22 @@ input:focus,textarea:focus{outline:1px solid #d8b45a;border-color:#d8b45a}
 <input id="editPhone" type="tel" maxlength="10" placeholder="Mobile number">
 <button onclick="saveProfile()">Save Profile</button>
   </div>
+<div id="ownerTools" class="hidden">
+  <div class="card"><h2>Appointments</h2><div id="ownerBookings">Loading…</div></div>
+  <div class="card"><h2>Customer Orders</h2><div id="ownerOrders">Loading…</div></div>
+  <div class="card"><h2>Manage Services</h2>
+    <label>Service name</label><input id="newServiceName" placeholder="Haircut / Facial">
+    <label>Price (₹)</label><input id="newServicePrice" type="number" min="0" placeholder="250">
+    <label>Duration (minutes)</label><input id="newServiceDuration" type="number" min="1" placeholder="30">
+    <label>Description</label><textarea id="newServiceDescription" rows="2" placeholder="Service details"></textarea>
+    <button onclick="addOwnerService()">Add Service</button><div id="ownerServices">Loading…</div>
+  </div>
+  <div class="card"><h2>Manage Products</h2>
+    <label>Product name</label><input id="newProductName" placeholder="Product name">
+    <label>Price (₹)</label><input id="newProductPrice" type="number" min="1" placeholder="499">
+    <label>Description</label><textarea id="newProductDescription" rows="2" placeholder="Product details"></textarea>
+    <button onclick="addOwnerProduct()">Add Product</button><div id="ownerProducts">Loading…</div>
+  </div>
 </div>
 </div>
 </main>
@@ -100,6 +116,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore(),auth=firebase.auth();
 const SUPER_OWNER_UID="n8IqhJKiuieyis4xHqho5k5y0KS2";
+let currentSalonId=null;
 function el(id){return document.getElementById(id)}
 function say(t){
  if(!el("account").classList.contains("hidden")){
@@ -143,7 +160,9 @@ async function showAccount(user){
  if(a.status==="approved"){
  const sDoc=await db.collection("salons").doc(user.uid).get();
  if(sDoc.exists){
-  const s=sDoc.data();
+  const s=sDoc.data(); currentSalonId=s.salonId||sDoc.id;
+  el("ownerTools").classList.remove("hidden");
+  loadOwnerWorkspace();
   el("profileSalonName").textContent=s.salonName||a.salonName;
   el("profileOwnerName").textContent="Owner: "+(a.ownerName||"");
   el("profileAddress").textContent=s.address||a.address||"";
@@ -212,6 +231,40 @@ async function review(uid,a,approved){
   }
   await batch.commit();await loadApps();
  }catch(e){alert("Approval action nahi hui: "+e.message)}
+}
+async function loadOwnerWorkspace(){
+ if(!currentSalonId)return;
+ await Promise.all([loadOwnerList("appointments","ownerBookings"),loadOwnerList("orders","ownerOrders"),loadOwnerList("services","ownerServices"),loadOwnerList("products","ownerProducts")]);
+}
+async function loadOwnerList(collectionId,targetId){
+ const box=el(targetId);box.textContent="Loading…";
+ try{
+  const snap=await db.collection(collectionId).where("salonId","==",currentSalonId).get();
+  box.innerHTML="";
+  if(snap.empty){box.textContent="Abhi koi record nahi hai.";return;}
+  snap.forEach(doc=>{
+   const d=doc.data(),card=document.createElement("div");card.className="application";
+   const heading=document.createElement("b");heading.textContent=(d.customerName||d.name||d.productName||d.serviceName||d.orderId||doc.id)+" · "+(d.status||"");card.append(heading);
+   const detail=document.createElement("p");detail.textContent=collectionId==="appointments"?[d.serviceName,d.date,d.time,"₹"+d.price,d.phone].join(" | "):collectionId==="orders"?[d.orderId,d.customerName,d.phone,d.address,"₹"+d.total,d.paymentMethod].join(" | "):["₹"+(d.price??""),d.description||"",d.duration?d.duration+" min":""].join(" | ");card.append(detail);
+   if(collectionId==="appointments"||collectionId==="orders"){
+    const select=document.createElement("select");select.innerHTML='<option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>';select.value=d.status||"pending";select.style.cssText="padding:10px;background:#090909;color:white;border:1px solid #d8b45a;border-radius:8px";
+    const save=document.createElement("button");save.textContent="Update Status";save.onclick=async()=>{try{await db.collection(collectionId).doc(doc.id).update({status:select.value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});say("Status updated.");await loadOwnerList(collectionId,targetId)}catch(e){say("Update failed: "+e.message)}};card.append(select,save);
+   }else{
+    const del=document.createElement("button");del.textContent="Delete";del.className="alt";del.onclick=async()=>{if(!confirm("Is item ko delete karein?"))return;try{await db.collection(collectionId).doc(doc.id).delete();await loadOwnerList(collectionId,targetId)}catch(e){say("Delete failed: "+e.message)}};card.append(del);
+   }
+   box.append(card);
+  });
+ }catch(e){box.textContent="Load nahi hua: "+e.message;}
+}
+async function addOwnerService(){
+ const user=auth.currentUser,name=el("newServiceName").value.trim(),price=Number(el("newServicePrice").value),duration=Number(el("newServiceDuration").value),description=el("newServiceDescription").value.trim();
+ if(!user||!currentSalonId||!name||!Number.isFinite(price)||price<0){say("Service name aur sahi price bharein.");return;}
+ try{await db.collection("services").add({name,serviceName:name,price,duration:duration||0,description,salonId:currentSalonId,salonName:el("profileSalonName").textContent,status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()});el("newServiceName").value="";el("newServicePrice").value="";el("newServiceDuration").value="";el("newServiceDescription").value="";say("Service add ho gayi.");await loadOwnerList("services","ownerServices");}catch(e){say("Service add nahi hui: "+e.message);}
+}
+async function addOwnerProduct(){
+ const user=auth.currentUser,name=el("newProductName").value.trim(),price=Number(el("newProductPrice").value),description=el("newProductDescription").value.trim();
+ if(!user||!currentSalonId||!name||!Number.isFinite(price)||price<=0){say("Product name aur sahi price bharein.");return;}
+ try{await db.collection("products").add({name,productName:name,price,description,salonId:currentSalonId,salonName:el("profileSalonName").textContent,status:"active",available:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()});el("newProductName").value="";el("newProductPrice").value="";el("newProductDescription").value="";say("Product add ho gaya.");await loadOwnerList("products","ownerProducts");}catch(e){say("Product add nahi hua: "+e.message);}
 }
 auth.onAuthStateChanged(user=>{if(user)showAccount(user)});
 </script>

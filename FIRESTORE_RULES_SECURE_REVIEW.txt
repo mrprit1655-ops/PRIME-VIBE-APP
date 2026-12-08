@@ -1,0 +1,135 @@
+// REVIEW FIRST: Back up live Firestore Rules and test with separate customer/owner/admin accounts before publishing.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner() {
+      return signedIn() && request.auth.uid == "n8IqhJKiuieyis4xHqho5k5y0KS2";
+    }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function staffExists() {
+      return signedIn() && exists(/databases/$(database)/documents/salonStaff/$(request.auth.uid));
+    }
+    function staffSalonId() {
+      return get(/databases/$(database)/documents/salonStaff/$(request.auth.uid)).data.salonId;
+    }
+    function isStaffFor(salonId) {
+      return staffExists() &&
+        get(/databases/$(database)/documents/salonStaff/$(request.auth.uid)).data.active == true &&
+        staffSalonId() == salonId;
+    }
+    function canManageSalon(salonId) {
+      return isOwner() || isAdmin() || isStaffFor(salonId);
+    }
+    function validPhone(p) {
+      return p is string && p.matches('^[6-9][0-9]{9}$');
+    }
+
+    match /admins/{userId} {
+      allow read: if isOwner() || (signedIn() && request.auth.uid == userId);
+      allow create, update, delete: if isOwner();
+    }
+
+    match /salonApplications/{userId} {
+      allow create: if signedIn() && request.auth.uid == userId &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.salonName is string &&
+        request.resource.data.phone is string;
+      allow read: if isOwner() || isAdmin() || (signedIn() && request.auth.uid == userId);
+      allow update: if isOwner() || isAdmin();
+      allow delete: if isOwner();
+    }
+
+    match /salons/{salonDocId} {
+      allow read: if resource.data.status == 'approved' || isOwner() || isAdmin() ||
+        (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create, delete: if isOwner() || isAdmin();
+      allow update: if isOwner() || isAdmin() ||
+        (signedIn() && resource.data.ownerUid == request.auth.uid &&
+         request.resource.data.ownerUid == resource.data.ownerUid &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bio','address','phone']));
+    }
+
+    match /salonStaff/{userId} {
+      allow read: if isOwner() || isAdmin() || (signedIn() && request.auth.uid == userId);
+      allow create, update, delete: if isOwner() || isAdmin();
+    }
+
+    match /appointments/{bookingId} {
+      allow create: if signedIn() &&
+        request.resource.data.customerUid == request.auth.uid &&
+        request.resource.data.keys().hasAll(['customerUid','customerName','phone','serviceName','price','date','time','status','createdAt','salonId']) &&
+        request.resource.data.customerName is string && request.resource.data.customerName.size() > 0 &&
+        validPhone(request.resource.data.phone) &&
+        request.resource.data.serviceName is string && request.resource.data.serviceName.size() > 0 &&
+        request.resource.data.price is number && request.resource.data.price >= 0 &&
+        request.resource.data.date is string && request.resource.data.time is string &&
+        request.resource.data.salonId is string && request.resource.data.salonId.size() > 0 &&
+        request.resource.data.status == 'pending';
+      allow read: if (signedIn() && resource.data.customerUid == request.auth.uid) ||
+        canManageSalon(resource.data.salonId);
+      allow update: if canManageSalon(resource.data.salonId) &&
+        request.resource.data.salonId == resource.data.salonId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']) &&
+        request.resource.data.status in ['pending','confirmed','completed','cancelled'];
+      allow delete: if isOwner() || isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow create: if signedIn() &&
+        request.resource.data.customerUid == request.auth.uid &&
+        request.resource.data.keys().hasAll(['orderId','customerUid','customerName','phone','address','paymentMethod','deliveryMethod','total','items','status','createdAt','salonId']) &&
+        request.resource.data.customerName is string && request.resource.data.customerName.size() > 0 &&
+        validPhone(request.resource.data.phone) &&
+        request.resource.data.address is string && request.resource.data.address.size() > 5 &&
+        request.resource.data.paymentMethod in ['UPI','Cash on Delivery'] &&
+        request.resource.data.deliveryMethod == 'Courier' &&
+        request.resource.data.total is number && request.resource.data.total > 0 &&
+        request.resource.data.items is list && request.resource.data.items.size() > 0 &&
+        request.resource.data.salonId is string && request.resource.data.status == 'pending';
+      allow read: if (signedIn() && resource.data.customerUid == request.auth.uid) ||
+        canManageSalon(resource.data.salonId);
+      allow update: if canManageSalon(resource.data.salonId) &&
+        request.resource.data.salonId == resource.data.salonId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']) &&
+        request.resource.data.status in ['pending','confirmed','completed','cancelled'];
+      allow delete: if isOwner() || isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.salonId is string &&
+        canManageSalon(request.resource.data.salonId) &&
+        request.resource.data.name is string && request.resource.data.price is number;
+      allow update: if canManageSalon(resource.data.salonId) &&
+        request.resource.data.salonId == resource.data.salonId;
+      allow delete: if canManageSalon(resource.data.salonId);
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.salonId is string &&
+        canManageSalon(request.resource.data.salonId) &&
+        request.resource.data.name is string && request.resource.data.price is number;
+      allow update: if canManageSalon(resource.data.salonId) &&
+        request.resource.data.salonId == resource.data.salonId;
+      allow delete: if canManageSalon(resource.data.salonId);
+    }
+
+    match /settings/{settingId} {
+      allow read, write: if isOwner() || isAdmin();
+    }
+
+    match /customers/{customerId} {
+      allow read, create, update: if signedIn() && request.auth.uid == customerId;
+      allow delete: if isOwner() || isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
