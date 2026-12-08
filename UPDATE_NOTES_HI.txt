@@ -17,3 +17,10 @@ IMPORTANT SECURITY / DEPLOYMENT NOTES:
 5. This is a code update, not a live Firebase test. Test with one customer account, one approved salon owner account, and the Super Owner before production use.
 6. Existing historical records without salonId or customerUid may not be visible under the proposed rules; do not delete them.
 7. Public reads for services/products are retained because customer-facing pages use public catalogue reads.
+
+
+Customer Booking History / Store follow-up:
+- New bookings save customerUid from the signed-in Firebase user; Profile queries only appointments with that UID.
+- Existing bookings without customerUid cannot be securely attributed to a customer and will not appear in that customer's history.
+- Store now hides ₹0 as a sellable price and disables ordering until a salon owner sets a positive price. Update the product document's price in Firestore or re-save it from the Salon Owner portal.
+- Proposed Firestore rules now recognize the salon document ownerUid as a salon manager. These rules are not deployed automatically; back up and test before publishing.

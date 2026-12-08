@@ -1,4 +1,4 @@
-// REVIEW FIRST: Back up live Firestore Rules and test with separate customer/owner/admin accounts before publishing.
+// REVIEW FIRST: This is a proposed ruleset. Back up live Firestore Rules and test with separate customer/owner/admin accounts before publishing. Existing bookings without customerUid will not appear in customer history.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -20,8 +20,13 @@ service cloud.firestore {
         get(/databases/$(database)/documents/salonStaff/$(request.auth.uid)).data.active == true &&
         staffSalonId() == salonId;
     }
+    function isSalonOwnerFor(salonId) {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/salons/$(salonId)) &&
+        get(/databases/$(database)/documents/salons/$(salonId)).data.ownerUid == request.auth.uid;
+    }
     function canManageSalon(salonId) {
-      return isOwner() || isAdmin() || isStaffFor(salonId);
+      return isOwner() || isAdmin() || isSalonOwnerFor(salonId) || isStaffFor(salonId);
     }
     function validPhone(p) {
       return p is string && p.matches('^[6-9][0-9]{9}$');
