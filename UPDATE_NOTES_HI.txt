@@ -14,3 +14,4 @@ Zaroori setup:
 - Admin aur salon-owner role permissions is update mein nahi badle gaye.
 
 Validation: HTML JavaScript syntax check kiya gaya. Live Firebase project par runtime test is ZIP se nahi kiya gaya.
+\n\nCustomer Login Update: Mobile + Password aur Email + Password dono add kiye gaye. Details CUSTOMER_LOGIN_SETUP_HI.txt mein hain. Firebase Console ke live Rules is ZIP se automatically change nahi hote.\n

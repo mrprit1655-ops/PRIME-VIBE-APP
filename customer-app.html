@@ -45,14 +45,31 @@ input:focus,textarea:focus{outline:1px solid #d8b45a;border-color:#d8b45a}
 <main>
   <section class="card" id="customerLogin">
   <h2>Customer Account</h2>
-  <p class="muted">Mobile number aur password se account banayein ya login karein. OTP ki zarurat nahi hai.</p>
-  <label>Mobile Number</label>
-  <input id="customerPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10 digit mobile number">
-  <label>Password (minimum 6 characters)</label>
-  <input id="customerPassword" type="password" minlength="6" placeholder="Password">
-  <button onclick="registerCustomer()">Create Account</button>
-  <button class="secondary" onclick="loginCustomer()">Login</button>
-  <p id="loginMessage" class="notice">Mobile number verify nahi hoga. Isliye sahi number dalein aur password yaad rakhein. Mobile login ke liye self-service password reset available nahi hai.</p>
+  <p class="muted">Mobile + Password ya Email + Password se account banayein / login karein.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+    <button type="button" id="mobileTab" onclick="showLoginMode('mobile')">Mobile Login</button>
+    <button type="button" class="secondary" id="emailTab" onclick="showLoginMode('email')">Email Login</button>
+  </div>
+  <div id="mobileLoginPanel">
+    <label for="customerPhone">Mobile Number</label>
+    <input id="customerPhone" type="tel" maxlength="10" inputmode="numeric" autocomplete="tel" placeholder="10 digit mobile number">
+    <label for="customerPassword">Password (minimum 6 characters)</label>
+    <input id="customerPassword" type="password" minlength="6" autocomplete="current-password" placeholder="Password">
+    <button type="button" onclick="registerCustomer('mobile')">Create Account</button>
+    <button type="button" class="secondary" onclick="loginCustomer('mobile')">Login</button>
+    <p class="muted" style="font-size:13px">Mobile login mein OTP nahi aayega. Isliye number ki ownership verify nahi hoti aur mobile-password account ka self-service password reset available nahi hai.</p>
+  </div>
+  <div id="emailLoginPanel" hidden>
+    <label for="customerEmail">Email Address</label>
+    <input id="customerEmail" type="email" autocomplete="email" placeholder="name@example.com">
+    <label for="emailPassword">Password (minimum 6 characters)</label>
+    <input id="emailPassword" type="password" minlength="6" autocomplete="current-password" placeholder="Password">
+    <button type="button" onclick="registerCustomer('email')">Create Account</button>
+    <button type="button" class="secondary" onclick="loginCustomer('email')">Login</button>
+    <button type="button" class="secondary" onclick="resetEmailPassword()">Forgot Password?</button>
+  </div>
+  <button type="button" class="secondary" id="customerLogout" onclick="logoutCustomer()" hidden>Logout</button>
+  <p id="loginMessage" class="notice" role="status">Apna login method chunein. Password Firebase Authentication mein manage hota hai; Firestore mein password save nahi hota.</p>
 </section>
 <section class="card"><h1>Find your perfect salon.</h1>
 <p class="muted">Apne area ke approved salons dekhein.</p></section>
@@ -79,7 +96,7 @@ storageBucket:"prime-vibe-592ad.firebasestorage.app",
 messagingSenderId:"64642254870",
 appId:"1:64642254870:web:6a464f66fada5ecd3e0d37"
 };
-firebase.initializeApp(firebaseConfig);
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
 let allSalons=[];
 const el=id=>document.getElementById(id);
@@ -118,40 +135,79 @@ allSalons=snap.docs.map(d=>({id:d.id,...d.data()}));render();
 }
 function clearFilter(){el("city").value="";render()}
 loadSalons();
-// Phone number is used as a Firebase Email/Password username alias.
-// This avoids SMS OTP and does not store passwords in Firestore.
+// Mobile login uses a Firebase Auth email alias. Passwords are never written to Firestore.
+const customerAuth = firebase.auth();
 function customerLoginEmail(phone){return "mobile_"+phone+"@login.primevibe.invalid";}
-function validCustomerCredentials(){
+function showLoginMode(mode){
+ const mobile=mode==="mobile";
+ el("mobileLoginPanel").hidden=!mobile;
+ el("emailLoginPanel").hidden=mobile;
+ el("mobileTab").classList.toggle("secondary",!mobile);
+ el("emailTab").classList.toggle("secondary",mobile);
+}
+function setLoginMessage(message){el("loginMessage").textContent=message;}
+function validMobileCredentials(){
  const phone=el("customerPhone").value.trim();
  const password=el("customerPassword").value;
- if(!/^[6-9]\d{9}$/.test(phone)){el("loginMessage").textContent="Sahi 10 digit Indian mobile number dalein.";return null;}
- if(password.length<6){el("loginMessage").textContent="Password kam se kam 6 characters ka hona chahiye.";return null;}
+ if(!/^[6-9]\d{9}$/.test(phone)){setLoginMessage("Sahi 10 digit Indian mobile number dalein.");return null;}
+ if(password.length<6){setLoginMessage("Password kam se kam 6 characters ka hona chahiye.");return null;}
  return {phone,password,email:customerLoginEmail(phone)};
 }
-async function registerCustomer(){
- const c=validCustomerCredentials();if(!c)return;
+function validEmailCredentials(){
+ const email=el("customerEmail").value.trim().toLowerCase();
+ const password=el("emailPassword").value;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setLoginMessage("Sahi email address dalein.");return null;}
+ if(password.length<6){setLoginMessage("Password kam se kam 6 characters ka hona chahiye.");return null;}
+ return {email,password};
+}
+async function saveCustomerRecord(user, extra={}){
+ const phone=extra.phone || (user.email||"").match(/^mobile_([6-9]\d{9})@login\.primevibe\.invalid$/)?.[1] || null;
+ await db.collection("customers").doc(user.uid).set({
+  uid:user.uid,
+  email: user.email && !user.email.endsWith("@login.primevibe.invalid") ? user.email : null,
+  phone: phone,
+  displayName: user.displayName || extra.displayName || "",
+  authMethod: phone ? "mobile-password" : "email-password",
+  updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+ },{merge:true});
+}
+async function registerCustomer(mode){
+ const c=mode==="email"?validEmailCredentials():validMobileCredentials();if(!c)return;
  try{
-  await firebase.auth().createUserWithEmailAndPassword(c.email,c.password);
-  el("loginMessage").textContent="Account ban gaya! Ab aap isi mobile number aur password se login kar sakte hain.";
+  const credential=await customerAuth.createUserWithEmailAndPassword(c.email,c.password);
+  await saveCustomerRecord(credential.user,{phone:c.phone||null});
+  setLoginMessage("Account ban gaya! Aap PRIME VIBE mein logged in hain. Profile complete karne ke liye Profile tab kholein.");
  }catch(e){
-  el("loginMessage").textContent=e.code==="auth/email-already-in-use"?"Is mobile number ka account pehle se hai. Login karein.":"Account nahi bana: "+e.message;
+  setLoginMessage(e.code==="auth/email-already-in-use"?"Is login ID ka account pehle se hai. Login karein.":e.code==="auth/weak-password"?"Password kam se kam 6 characters ka rakhein.":"Account nahi bana: "+e.message);
  }
 }
-async function loginCustomer(){
- const c=validCustomerCredentials();if(!c)return;
+async function loginCustomer(mode){
+ const c=mode==="email"?validEmailCredentials():validMobileCredentials();if(!c)return;
  try{
-  await firebase.auth().signInWithEmailAndPassword(c.email,c.password);
-  el("loginMessage").textContent="Login successful! Welcome to PRIME VIBE.";
+  const credential=await customerAuth.signInWithEmailAndPassword(c.email,c.password);
+  await saveCustomerRecord(credential.user,{phone:c.phone||null});
+  setLoginMessage("Login successful! Welcome to PRIME VIBE.");
  }catch(e){
-  el("loginMessage").textContent=e.code==="auth/user-not-found"?"Account nahi mila. Pehle Create Account karein.":e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"Mobile number ya password galat hai.":"Login nahi hua: "+e.message;
+  setLoginMessage(e.code==="auth/user-not-found"?"Account nahi mila. Pehle Create Account karein.":e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"Login ID ya password galat hai.":"Login nahi hua: "+e.message);
  }
 }
-firebase.auth().onAuthStateChanged(user=>{
- if(user && user.email && user.email.endsWith("@login.primevibe.invalid")){
-  el("loginMessage").textContent="Aap PRIME VIBE mein logged in hain.";
+async function resetEmailPassword(){
+ const email=el("customerEmail").value.trim().toLowerCase();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setLoginMessage("Password reset ke liye pehle sahi email address dalein.");return;}
+ try{await customerAuth.sendPasswordResetEmail(email);setLoginMessage("Password reset link aapke email par bhej diya gaya hai.");}
+ catch(e){setLoginMessage("Reset email nahi bheja: "+e.message);}
+}
+async function logoutCustomer(){
+ try{await customerAuth.signOut();setLoginMessage("Aap logout ho gaye hain.");}
+ catch(e){setLoginMessage("Logout nahi hua: "+e.message);}
+}
+customerAuth.onAuthStateChanged(user=>{
+ el("customerLogout").hidden=!user;
+ if(user){
+  const mobile=(user.email||"").match(/^mobile_([6-9]\d{9})@login\.primevibe\.invalid$/);
+  setLoginMessage("Aap PRIME VIBE mein logged in hain. "+(mobile?"Mobile account":"Email account")+".");
  }
 });
-
 </script>
 
 <nav class="pv-bottom-nav" aria-label="Main navigation">

@@ -33,7 +33,7 @@ input{width:100%;padding:14px;background:#090909;color:white;border:1px solid #5
 <a class="btn" href="customer-app.html#customerLogin">Open Customer Login</a>
 </section>
 <section class="card" id="signedIn" hidden>
-<div class="profile-head"><div class="avatar">♙</div><div><h1 id="greeting">My Profile</h1><p id="phoneLabel" style="margin:0">Customer account</p></div></div>
+<div class="profile-head"><div class="avatar">♙</div><div><h1 id="greeting">My Profile</h1><p id="phoneLabel" style="margin:0">Customer account</p><p id="emailLabel" style="margin:4px 0 0;color:#aaa"></p></div></div>
 <div class="stat-grid">
 <div class="stat"><b>Active</b><span>Account status</span></div>
 <div class="stat"><b>PRIME VIBE</b><span>Member</span></div>
@@ -81,10 +81,23 @@ auth.onAuthStateChanged(user=>{
  const phone=phoneFromUser(user);
  byId("greeting").textContent=user.displayName||"My Profile";
  byId("phoneLabel").textContent=phone;
+ byId("emailLabel").textContent=(user.email||"").endsWith("@login.primevibe.invalid")?"Mobile + Password account":(user.email||"Email not available");
  byId("customerName").value=user.displayName||"";
+ loadCustomerProfile(user);
  loadMyBookings(user);
  byId("profileMessage").textContent=user.displayName?"Profile details loaded.":"Apna naam add karke Save Name dabayein.";
 });
+
+async function loadCustomerProfile(user){
+ try{
+  const snap=await db.collection("customers").doc(user.uid).get();
+  if(!snap.exists)return;
+  const data=snap.data()||{};
+  if(data.displayName){byId("customerName").value=data.displayName;byId("greeting").textContent=data.displayName;}
+  if(data.phone)byId("phoneLabel").textContent=data.phone;
+  if(data.email)byId("emailLabel").textContent=data.email;
+ }catch(e){byId("profileMessage").textContent="Profile details load nahi hue: "+e.message;}
+}
 
 async function loadMyBookings(user){
  const box=byId("bookingHistory");
@@ -105,6 +118,15 @@ async function saveProfile(){
  if(name.length<2){byId("profileMessage").textContent="Kripya apna naam likhein (kam se kam 2 characters).";return;}
  try{
   await user.updateProfile({displayName:name});
+  const mobile=phoneFromUser(user);
+  await db.collection("customers").doc(user.uid).set({
+   uid:user.uid,
+   displayName:name,
+   phone:mobile==="Email account"?null:mobile,
+   email:(user.email||"").endsWith("@login.primevibe.invalid")?null:user.email,
+   authMethod:mobile==="Email account"?"email-password":"mobile-password",
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
   byId("greeting").textContent=name;
   byId("profileMessage").textContent="Aapka naam profile mein save ho gaya.";
  }catch(e){byId("profileMessage").textContent="Naam save nahi hua: "+e.message;}

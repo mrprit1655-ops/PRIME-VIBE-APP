@@ -1,0 +1,36 @@
+PRIME VIBE CUSTOMER LOGIN UPDATE
+=================================
+
+Updated files:
+- customer-app.html: Mobile + Password and Email + Password registration/login.
+- profile.html: reads/writes the signed-in customer's own customers/{uid} profile record.
+
+Security behavior:
+- Passwords are handled only by Firebase Authentication. They are never written to Firestore.
+- Mobile + Password uses a deterministic Firebase Auth email alias (mobile_<10digits>@login.primevibe.invalid), avoiding SMS OTP. This does NOT verify that the user owns the mobile number.
+- Email + Password uses the actual email address and supports Firebase password-reset email.
+- Mobile-alias accounts cannot use email password reset. A secure recovery process (e.g. verified phone OTP or admin-assisted recovery) must be added before offering mobile password recovery.
+- Both account types use Firebase Auth UID as customers/{uid} document ID.
+- Booking form continues to require a valid 10-digit mobile contact number, including for email-authenticated customers.
+
+IMPORTANT FIRESTORE RULES:
+The current live rules shown in the user's Firebase screenshot are not changed by this ZIP.
+Before publishing any rules, back up the live rules and test with separate customer, salon-owner, and admin accounts.
+
+Add a customers rule inside the existing match /databases/{database}/documents block:
+  match /customers/{customerId} {
+    allow read: if request.auth != null && request.auth.uid == customerId;
+    allow create, update: if request.auth != null &&
+      request.auth.uid == customerId &&
+      request.resource.data.uid == request.auth.uid &&
+      request.resource.data.keys().hasOnly([
+        'uid','displayName','phone','email','authMethod','updatedAt'
+      ]);
+    allow delete: if false;
+  }
+
+The customer app also queries appointments by customerUid. Ensure the existing appointments rule grants read only when:
+  request.auth != null &&
+  resource.data.customerUid == request.auth.uid
+
+Do NOT publish a blanket public read/write rule. Do NOT replace all existing salon/admin rules with this small customer-only snippet.
