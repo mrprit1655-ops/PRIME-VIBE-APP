@@ -52,43 +52,28 @@
     <h2>Salon <span class="gold">Discovery</span></h2>
     <div class="card">
       <h3>Customer Account</h3>
-      <p class="muted">Mobile + Password ya Email + Password se account banayein / login karein.</p>
+      <p class="muted">Account banane ke liye apni details bharein. Login Gmail aur password se hoga; User ID aapki profile pehchaan hogi.</p>
       <div class="tabs">
-        <button id="mobileTab" class="btn" onclick="setAuthMode('mobile')">Mobile Login</button>
-        <button id="emailTab" class="btn secondary" onclick="setAuthMode('email')">Email Login</button>
+        <button id="registerTab" class="btn" onclick="setAuthMode('register')">Create Account</button>
+        <button id="loginTab" class="btn secondary" onclick="setAuthMode('login')">Gmail Login</button>
       </div>
-      <div id="mobilePanel">
-        <div class="field"><label for="mobileName">Full Name (new account)</label><input id="mobileName" autocomplete="name" placeholder="Apna naam"></div>
-        <div class="field"><label for="mobileNumber">Mobile Number</label><input id="mobileNumber" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 digit mobile number"></div>
-        <div class="field"><label for="mobilePassword">Password (minimum 8 characters)</label><input id="mobilePassword" type="password" minlength="8" autocomplete="current-password" placeholder="Password"></div>
-        <div id="otpPanel" class="hidden">
-          <div class="notice">Aapke mobile par bheja gaya OTP enter karein.</div>
-          <div class="field"><label for="mobileOtp">6 digit OTP</label><input id="mobileOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></div>
-          <button class="btn" onclick="verifyMobileOtp()">Verify OTP & Create Account</button>
-        </div>
-        <div id="mobileActions" class="actions">
-          <button class="btn" onclick="startMobileRegistration()">Create Account (OTP)</button>
-          <button class="btn secondary" onclick="loginMobile()">Login</button>
-        </div>
-        <div class="actions"><button class="btn secondary" onclick="startMobileReset()">Forgot Mobile Password?</button></div>
-        <div id="mobileResetPanel" class="hidden">
-          <div class="notice">Password reset ke liye mobile ownership OTP se verify hogi.</div>
-          <div class="field"><label for="newMobilePassword">New Password</label><input id="newMobilePassword" type="password" minlength="8" autocomplete="new-password" placeholder="New password"></div>
-          <div class="field"><label for="resetOtp">Reset OTP</label><input id="resetOtp" inputmode="numeric" maxlength="6" placeholder="6 digit OTP"></div>
-          <button class="btn" onclick="finishMobileReset()">Verify OTP & Reset Password</button>
-        </div>
+      <div id="registerPanel">
+        <div class="field"><label for="customerName">Full Name</label><input id="customerName" autocomplete="name" placeholder="Apna poora naam"></div>
+        <div class="field"><label for="customerEmail">Gmail Address</label><input id="customerEmail" type="email" autocomplete="email" placeholder="name@gmail.com"></div>
+        <div class="field"><label for="customerPhone">Mobile Number</label><input id="customerPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 digit mobile number"></div>
+        <div class="field"><label for="customerAddress">Full Address</label><textarea id="customerAddress" autocomplete="street-address" rows="2" placeholder="House, area, city, state, PIN code"></textarea></div>
+        <div class="field"><label for="customerUserId">Choose Your Unique User ID</label><input id="customerUserId" autocomplete="username" maxlength="24" placeholder="Jaise mahesh1655"><p class="small muted">A-Z, 0-9, dot aur underscore; 4–24 characters.</p></div>
+        <div class="field"><label for="emailPassword">Password (minimum 8 characters)</label><input id="emailPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Password banayein"></div>
+        <button class="btn" onclick="registerCustomer()">Create Account & Send Gmail Verification</button>
       </div>
-      <div id="emailPanel" class="hidden">
-        <div class="field"><label for="emailName">Full Name (new account)</label><input id="emailName" autocomplete="name" placeholder="Apna naam"></div>
-        <div class="field"><label for="customerEmail">Email Address</label><input id="customerEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
-        <div class="field"><label for="emailPassword">Password (minimum 8 characters)</label><input id="emailPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Password"></div>
-        <div class="actions"><button class="btn" onclick="registerEmail()">Create Account</button><button class="btn secondary" onclick="loginEmail()">Login</button></div>
-        <div class="actions"><button class="btn secondary" onclick="resetEmailPassword()">Forgot Email Password?</button></div>
+      <div id="loginPanel" class="hidden">
+        <div class="field"><label for="loginEmail">Gmail Address</label><input id="loginEmail" type="email" autocomplete="email" placeholder="name@gmail.com"></div>
+        <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"></div>
+        <div class="actions"><button class="btn" onclick="loginCustomer()">Login</button><button class="btn secondary" onclick="resetEmailPassword()">Forgot Password?</button></div>
       </div>
-      <div id="recaptcha-container"></div>
       <div id="authStatus" class="status" role="status" aria-live="polite"></div>
       <button id="customerLogout" class="btn secondary hidden" onclick="logoutCustomer()">Logout</button>
-      <p class="small muted">Password Firebase Authentication mein securely manage hota hai. Firestore mein password kabhi save nahi hota.</p>
+      <p class="small muted">Password Firebase Authentication mein securely manage hota hai. Firestore mein password save nahi hota. Mobile number contact detail rahega, verified nahi.</p>
     </div>
     <h3>Approved Salons</h3><div id="salonList"><p class="muted">Salons load karne ke liye Firebase connect karein.</p></div>
   </section>
@@ -138,12 +123,11 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
   import {
     getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
-    signInWithEmailAndPassword, sendPasswordResetEmail, signOut,
-    RecaptchaVerifier, signInWithPhoneNumber, updatePassword,
-    EmailAuthProvider, linkWithCredential, updateProfile
+    signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification,
+    signOut, updateProfile, reload
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
   import {
-    getFirestore, doc, getDoc, setDoc, collection, addDoc,
+    getFirestore, doc, getDoc, setDoc, collection, addDoc, runTransaction,
     query, where, getDocs, orderBy, limit, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
@@ -157,9 +141,7 @@
   appId: "1:64642254870:web:6a464f66fada5ecd3e0d37"
 };
 
-  let app, auth, db, recaptchaVerifier = null, confirmationResult = null;
-  let pendingPhone = "", pendingName = "", pendingPassword = "";
-  let resetConfirmation = null, resetPhone = "";
+  let app, auth, db;
   const $ = id => document.getElementById(id);
   const configReady = !Object.values(firebaseConfig).some(v => String(v).includes("PASTE_"));
 
@@ -170,38 +152,26 @@
   function errorText(e) {
     const code = e?.code || "";
     const map = {
-      "auth/email-already-in-use":"Is email/mobile account se pehle se account bana hua hai.",
-      "auth/invalid-email":"Email address sahi nahi hai.",
+      "auth/email-already-in-use":"Is Gmail se pehle se account bana hua hai. Login karein.",
+      "auth/invalid-email":"Gmail address sahi nahi hai.",
       "auth/weak-password":"Password kam se kam 8 characters ka rakhein.",
       "auth/user-not-found":"Account nahi mila.",
       "auth/wrong-password":"Password galat hai.",
-      "auth/invalid-credential":"Login details galat hain.",
+      "auth/invalid-credential":"Gmail ya password galat hai.",
       "auth/too-many-requests":"Bahut attempts hue. Thodi der baad try karein.",
-      "auth/invalid-phone-number":"Mobile number sahi nahi hai.",
-      "auth/quota-exceeded":"Firebase SMS quota khatam ho gaya hai.",
-      "auth/code-expired":"OTP expire ho gaya. Naya OTP mangayein.",
-      "auth/invalid-verification-code":"OTP galat hai.",
-      "auth/provider-already-linked":"Yeh login method pehle se account se linked hai.",
-      "auth/credential-already-in-use":"Yeh mobile/email kisi doosre account se linked hai."
+      "auth/network-request-failed":"Internet connection check karke dobara try karein.",
+      "permission-denied":"Firestore security rules ne request rok di. Rules setup check karna hoga."
     };
     return map[code] || e?.message || "Kuch galat hua. Dobara try karein.";
   }
   function ready() {
-    if (!configReady || !auth || !db) { status("Firebase config abhi set nahi hai. Code mein firebaseConfig update karein.", "error"); return false; }
+    if (!configReady || !auth || !db) { status("Firebase config set nahi hai. Code mein firebaseConfig check karein.", "error"); return false; }
     return true;
   }
-  function normalizePhone(raw) {
-    const digits = String(raw || "").replace(/\D/g,"");
-    if (!/^\d{10}$/.test(digits)) throw new Error("Sahi 10 digit mobile number enter karein.");
-    return "+91" + digits;
-  }
-  // Firebase email/password provider ko phone-password ke liye stable internal login ID.
-  // Is alias ko customer ke asli email ke roop mein kabhi display/use na karein.
-  function mobileAlias(phone) { return "m" + phone.replace(/\D/g,"") + "@login.primevibe.invalid"; }
-  function ensureRecaptcha() {
-    if (recaptchaVerifier) { try { recaptchaVerifier.clear(); } catch {} recaptchaVerifier = null; }
-    recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size:"normal" });
-    return recaptchaVerifier.render();
+  function normalizeUserId(raw) {
+    const id = String(raw || "").trim().toLowerCase();
+    if (!/^[a-z0-9._]{4,24}$/.test(id)) throw new Error("User ID 4–24 characters ki honi chahiye; sirf a-z, 0-9, dot aur underscore use karein.");
+    return id;
   }
   window.showView = function(id) {
     document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
@@ -211,110 +181,81 @@
     if (id === "search") loadSalons();
   };
   window.setAuthMode = function(mode) {
-    $("mobilePanel").classList.toggle("hidden", mode !== "mobile");
-    $("emailPanel").classList.toggle("hidden", mode !== "email");
-    $("mobileTab").classList.toggle("secondary", mode !== "mobile");
-    $("emailTab").classList.toggle("secondary", mode !== "email");
+    $("registerPanel").classList.toggle("hidden", mode !== "register");
+    $("loginPanel").classList.toggle("hidden", mode !== "login");
+    $("registerTab").classList.toggle("secondary", mode !== "register");
+    $("loginTab").classList.toggle("secondary", mode !== "login");
     status("", "success");
   };
-  window.startMobileRegistration = async function() {
+  window.registerCustomer = async function() {
+    let createdUser = null;
     try {
       if (!ready()) return;
-      const phone = normalizePhone($("mobileNumber").value);
-      const name = $("mobileName").value.trim();
-      const password = $("mobilePassword").value;
+      const name = $("customerName").value.trim();
+      const email = $("customerEmail").value.trim().toLowerCase();
+      const phoneDigits = $("customerPhone").value.replace(/\\D/g, "");
+      const address = $("customerAddress").value.trim();
+      const userId = normalizeUserId($("customerUserId").value);
+      const password = $("emailPassword").value;
       if (!name) throw new Error("Apna naam enter karein.");
+      if (!/^[^\\s@]+@gmail\\.com$/i.test(email)) throw new Error("Please apna valid Gmail address enter karein.");
+      if (!/^\\d{10}$/.test(phoneDigits)) throw new Error("10 digit mobile number enter karein.");
+      if (!address) throw new Error("Apna poora address enter karein.");
       if (password.length < 8) throw new Error("Password kam se kam 8 characters ka hona chahiye.");
-      if (auth.currentUser) await signOut(auth);
-      pendingPhone = phone; pendingName = name; pendingPassword = password;
-      await ensureRecaptcha();
-      confirmationResult = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
-      $("otpPanel").classList.remove("hidden");
-      $("mobileActions").classList.add("hidden");
-      status("OTP bhej diya gaya hai. SMS check karein.", "success");
-    } catch(e) { status(errorText(e), "error"); }
+
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      createdUser = credential.user;
+      await updateProfile(createdUser, { displayName: name });
+
+      const usernameRef = doc(db, "usernames", userId);
+      const customerRef = doc(db, "customers", createdUser.uid);
+      await runTransaction(db, async tx => {
+        const usernameSnap = await tx.get(usernameRef);
+        if (usernameSnap.exists()) throw new Error("Yeh User ID pehle se li ja chuki hai. Koi doosri User ID chunein.");
+        tx.set(usernameRef, { uid: createdUser.uid, createdAt: serverTimestamp() });
+        tx.set(customerRef, {
+          uid: createdUser.uid, name, email, phone: "+91" + phoneDigits,
+          phoneVerified: false, address, userId, role: "customer",
+          emailVerified: false, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+        }, { merge: true });
+      });
+
+      await sendEmailVerification(createdUser);
+      status("Account ban gaya! Gmail inbox mein verification link check karein. Link verify karne ke baad login karein.", "success");
+      await signOut(auth);
+      setAuthMode("login");
+      $("loginEmail").value = email;
+    } catch(e) {
+      if (createdUser && e?.message?.includes("User ID")) {
+        try { await createdUser.delete(); } catch {}
+      }
+      status(errorText(e), "error");
+    }
   };
-  window.verifyMobileOtp = async function() {
-    try {
-      if (!confirmationResult) throw new Error("Pehle OTP bhejein.");
-      const code = $("mobileOtp").value.trim();
-      if (!/^\d{6}$/.test(code)) throw new Error("6 digit OTP enter karein.");
-      const result = await confirmationResult.confirm(code);
-      const user = result.user;
-      const credential = EmailAuthProvider.credential(mobileAlias(pendingPhone), pendingPassword);
-      await linkWithCredential(user, credential);
-      await updateProfile(user, {displayName:pendingName});
-      await setDoc(doc(db,"customers",user.uid), {
-        uid:user.uid, name:pendingName, phone:pendingPhone, phoneVerified:true,
-        loginMethods:["mobile-password"], role:"customer", createdAt:serverTimestamp(), updatedAt:serverTimestamp()
-      }, {merge:true});
-      $("otpPanel").classList.add("hidden"); $("mobileActions").classList.remove("hidden");
-      confirmationResult = null; renderUser(user); status("Mobile account ban gaya. Aap login hain.", "success");
-    } catch(e) { status(errorText(e), "error"); }
-  };
-  window.loginMobile = async function() {
-    try {
-      if (!ready()) return;
-      const phone = normalizePhone($("mobileNumber").value);
-      const password = $("mobilePassword").value;
-      if (!password) throw new Error("Password enter karein.");
-      const result = await signInWithEmailAndPassword(auth, mobileAlias(phone), password);
-      await loadCustomer(result.user); status("Login successful.", "success");
-    } catch(e) { status(errorText(e), "error"); }
-  };
-  window.startMobileReset = async function() {
+  window.loginCustomer = async function() {
     try {
       if (!ready()) return;
-      resetPhone = normalizePhone($("mobileNumber").value);
-      if (auth.currentUser) await signOut(auth);
-      await ensureRecaptcha();
-      resetConfirmation = await signInWithPhoneNumber(auth, resetPhone, recaptchaVerifier);
-      $("mobileResetPanel").classList.remove("hidden");
-      status("Password reset OTP bhej diya gaya hai.", "success");
-    } catch(e) { status(errorText(e), "error"); }
-  };
-  window.finishMobileReset = async function() {
-    try {
-      if (!resetConfirmation) throw new Error("Pehle reset OTP mangayein.");
-      const code = $("resetOtp").value.trim(), newPassword = $("newMobilePassword").value;
-      if (!/^\d{6}$/.test(code)) throw new Error("6 digit OTP enter karein.");
-      if (newPassword.length < 8) throw new Error("New password kam se kam 8 characters ka rakhein.");
-      const result = await resetConfirmation.confirm(code);
-      // OTP verification authenticates the existing phone-linked account; update its password.
-      await updatePassword(result.user, newPassword);
+      const email = $("loginEmail").value.trim().toLowerCase();
+      const password = $("loginPassword").value;
+      if (!email || !password) throw new Error("Gmail aur password enter karein.");
+      const result = await signInWithEmailAndPassword(auth, email, password);
+      await reload(result.user);
+      if (!result.user.emailVerified) {
+        await signOut(auth);
+        throw new Error("Pehle Gmail mein bheja gaya verification link open karein, phir login karein.");
+      }
       await loadCustomer(result.user);
-      $("mobileResetPanel").classList.add("hidden"); resetConfirmation = null;
-      status("Mobile password successfully reset ho gaya.", "success");
+      status("Login successful. Welcome to PRIME VIBE!", "success");
     } catch(e) { status(errorText(e), "error"); }
-  };
-  window.registerEmail = async function() {
-    try {
-      if (!ready()) return;
-      const name=$("emailName").value.trim(), email=$("customerEmail").value.trim().toLowerCase(), password=$("emailPassword").value;
-      if (!name) throw new Error("Apna naam enter karein.");
-      if (password.length < 8) throw new Error("Password kam se kam 8 characters ka hona chahiye.");
-      const result=await createUserWithEmailAndPassword(auth,email,password);
-      await updateProfile(result.user,{displayName:name});
-      await setDoc(doc(db,"customers",result.user.uid),{uid:result.user.uid,name,email,loginMethods:["email-password"],role:"customer",createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
-      renderUser(result.user); status("Email account ban gaya. Aap login hain.","success");
-    } catch(e) { status(errorText(e),"error"); }
-  };
-  window.loginEmail = async function() {
-    try {
-      if (!ready()) return;
-      const email=$("customerEmail").value.trim().toLowerCase(), password=$("emailPassword").value;
-      const result=await signInWithEmailAndPassword(auth,email,password);
-      await loadCustomer(result.user); status("Login successful.","success");
-    } catch(e) { status(errorText(e),"error"); }
   };
   window.resetEmailPassword = async function() {
     try {
       if (!ready()) return;
-      const email=$("customerEmail").value.trim().toLowerCase();
-      if (!email) throw new Error("Pehle apna email address enter karein.");
-      await sendPasswordResetEmail(auth,email);
-      status("Password reset link aapke email par bhej diya gaya hai.","success");
-    } catch(e) { status(errorText(e),"error"); }
+      const email = $("loginEmail").value.trim().toLowerCase();
+      if (!email) throw new Error("Pehle apna Gmail address enter karein.");
+      await sendPasswordResetEmail(auth, email);
+      status("Password reset link aapke Gmail par bhej diya gaya hai.", "success");
+    } catch(e) { status(errorText(e), "error"); }
   };
   async function loadCustomer(user) {
     const snap=await getDoc(doc(db,"customers",user.uid));
@@ -322,17 +263,21 @@
     await loadBookings(user);
   }
   function renderUser(user,data={}) {
-    const name=data.name || user.displayName || "Customer";
-    $("profileTitle").textContent="Welcome, "+name;
-    $("profileDescription").textContent="Aapka PRIME VIBE customer account active hai.";
-    const details=[];
-    if(data.email || user.email) details.push("Email: "+(data.email||user.email));
-    if(data.phone) details.push("Mobile: "+data.phone);
-    $("profileDetails").textContent=details.join(" • ") || "Account verified.";
+    const name = data.name || user.displayName || "Customer";
+    $("profileTitle").textContent = "Welcome, " + name;
+    $("profileDescription").textContent = user.emailVerified
+      ? "Aapka PRIME VIBE customer account active hai."
+      : "Gmail verification pending hai.";
+    const details = [];
+    if (data.userId) details.push("User ID: " + data.userId);
+    if (data.email || user.email) details.push("Gmail: " + (data.email || user.email));
+    if (data.phone) details.push("Mobile: " + data.phone + " (not verified)");
+    if (data.address) details.push("Address: " + data.address);
+    $("profileDetails").textContent = details.join(" • ") || "Account details load ho rahi hain.";
     $("customerLogout").classList.remove("hidden");
-    if(data.phone) $("bookingPhone").value=data.phone.replace("+91","");
-    if(name) $("bookingName").value=name;
-  }
+    if (data.phone) $("bookingPhone").value = data.phone.replace(/^\\+91/, "");
+    if (name) $("bookingName").value = name;
+  };
   window.logoutCustomer = async function() {
     try { await signOut(auth); $("customerLogout").classList.add("hidden"); $("profileTitle").textContent="Welcome to PRIME VIBE"; $("profileDetails").textContent="Login karne ke liye Search page par jaayein."; $("myBookings").textContent="Login ke baad bookings yahan dikhenge."; status("Logout ho gaya.","success"); }
     catch(e){status(errorText(e),"error");}
@@ -359,6 +304,8 @@
       if (!ready()) return;
       const user=auth.currentUser;
       if(!user) throw new Error("Appointment book karne ke liye pehle login karein.");
+      await reload(user);
+      if(!user.emailVerified) throw new Error("Booking se pehle Gmail verify karein.");
       const salonId=$("bookingSalon").value, name=$("bookingName").value.trim(), phone=$("bookingPhone").value.trim(), service=$("bookingService").value.trim(), date=$("bookingDate").value, time=$("bookingTime").value;
       if(!salonId||!name||!/^\d{10}$/.test(phone)||!service||!date||!time) throw new Error("Sabhi booking details sahi se bharein.");
       const salonSnap=await getDoc(doc(db,"salons",salonId));
@@ -382,8 +329,15 @@
     try {
       app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app);
       onAuthStateChanged(auth, async user=>{
-        if(user){try{await loadCustomer(user);}catch(e){status(errorText(e),"error");}}
-        else {$("customerLogout").classList.add("hidden");}
+        if(user){
+          try {
+            await reload(user);
+            if (user.emailVerified) await loadCustomer(user);
+            else { $("customerLogout").classList.add("hidden"); status("Gmail verification pending hai. Inbox mein verification link open karein.", "error"); }
+          } catch(e) { status(errorText(e), "error"); }
+        } else {
+          $("customerLogout").classList.add("hidden");
+        }
       });
       loadSalons();
     } catch(e) { status("Firebase initialize nahi hua: "+errorText(e),"error"); }
