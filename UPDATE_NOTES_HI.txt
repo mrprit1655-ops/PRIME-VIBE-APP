@@ -1,26 +1,44 @@
-PRIME VIBE — ADMIN + SALON OWNER UPDATE (v1.2)
+PRIME VIBE — UPDATED PROJECT PACKAGE
 
-Included:
-- Salon Owner portal now loads the signed-in owner's approved salon workspace.
-- Owner workspace lists bookings and orders for the salonId attached to the owner's salonStaff record.
-- Owner can update booking/order status (pending, confirmed, completed, cancelled).
-- Owner can add and delete salon services and products using the existing collection names and fields.
-- Super Owner Admin dashboard now includes salon account listing alongside existing bookings/orders/services/products.
-- APK workflow version bumped to 1.2 / versionCode 3.
-- FIRESTORE_RULES_SECURE_REVIEW.txt is a proposed ruleset based on the current screenshots and observed app fields.
+What was updated:
+- Kept index.html (the approved Home Page design) unchanged.
+- Applied consistent Black & Gold mobile styling to Customer App, Admin Panel,
+  Salon Owner Portal and Salon Profile.
+- Added a common bottom navigation to the supporting pages.
+- Customer salon cards now open the dedicated salon-profile.html page.
+- Increased Android versionCode/versionName for the next APK build.
 
-IMPORTANT SECURITY / DEPLOYMENT NOTES:
-1. Do not publish the proposed rules without first creating a backup of the live rules.
-2. The rules expect salonStaff/{ownerUid} to contain {userUid, salonId, role, active:true}; the current approval flow writes this shape.
-3. Admin status is based on existence of admins/{uid}. Only the Super Owner should create admin documents.
-4. Existing bookings created before customerUid was added cannot appear in a customer's UID-based history; new bookings are linked to Firebase Auth UID.
-5. This is a code update, not a live Firebase test. Test with one customer account, one approved salon owner account, and the Super Owner before production use.
-6. Existing historical records without salonId or customerUid may not be visible under the proposed rules; do not delete them.
-7. Public reads for services/products are retained because customer-facing pages use public catalogue reads.
+Important limitations to resolve before production:
+- FIRESTORE_RULES.txt intentionally denies reads and writes for most collections.
+  Therefore several Admin, owner, follower, review and booking-management features
+  will not work until secure role-based Firestore rules are designed and tested.
+- Do not replace Firestore rules with public read/write rules.
+- Firebase Storage is not configured in this package; image upload remains deferred.
+- Phone OTP requires Firebase Authentication configuration and a supported web origin.
+  Test it on the hosted GitHub Pages site before relying on it inside the APK.
+- The APK workflow builds from the HTML files in the repository. After uploading
+  and committing these files to the main branch, wait for the GitHub Actions run
+  to finish successfully, then download the newest PRIME-VIBE-APK artifact.
+
+Original project files were retained; no old file was intentionally deleted.
 
 
-Customer Booking History / Store follow-up:
-- New bookings save customerUid from the signed-in Firebase user; Profile queries only appointments with that UID.
-- Existing bookings without customerUid cannot be securely attributed to a customer and will not appear in that customer's history.
-- Store now hides ₹0 as a sellable price and disables ordering until a salon owner sets a positive price. Update the product document's price in Firestore or re-save it from the Salon Owner portal.
-- Proposed Firestore rules now recognize the salon document ownerUid as a salon manager. These rules are not deployed automatically; back up and test before publishing.
+Navigation update:
+- Home, Search, Booking, Store aur Profile ke bottom navigation links ab alag HTML pages kholte hain.
+- Booking, Store aur Profile pages abhi basic navigation pages hain; unke full backend features abhi connect nahi hain.
+
+PRIME VIBE – Profile Update
+
+- Profile page now checks Firebase Authentication state.
+- Logged-in customer can view their mobile login ID, add/update display name, open My Bookings, find salons, and log out.
+- Logged-out customer sees a direct link to Customer Login.
+- Customer name is saved to Firebase Authentication displayName, not stored as a password or plaintext credential in Firestore.
+- This update does not yet connect booking history to a customer account. That requires consistent customer UID linkage in booking records and appropriate Firestore rules.
+
+
+Consolidated page update (Dec 2026):
+- Home shortcuts now open the matching Search, Booking, Store and Profile pages.
+- Booking page uses the full appointment request form.
+- Salon profile Book Now passes salon ID and salon name to the booking form.
+- Existing Firebase project/config and user data are not migrated or deleted.
+- Store product catalogue/payment integration remains pending Firebase product data and payment setup.

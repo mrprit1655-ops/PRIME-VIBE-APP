@@ -1,35 +1,40 @@
-PRIME VIBE v1.2 — ADMIN + SALON OWNER UPDATE
+PRIME VIBE – Android Studio Project (Demo)
 
-IS UPDATE MEIN:
-1. Salon Owner login ke baad approved salon ka workspace dikhega.
-2. Owner apne salon ki Bookings aur Orders dekh sakta hai.
-3. Owner Booking/Order status Pending, Confirmed, Completed ya Cancelled kar sakta hai.
-4. Owner apne salon ke Services aur Products add/delete kar sakta hai.
-5. Super Owner Admin dashboard mein Salon Accounts list bhi dikhegi.
-6. APK workflow version 1.2 (versionCode 3) par bump kiya gaya hai.
+इस ZIP में PRIME VIBE के मौजूदा salon + shopping demo को Android ऐप shell में रखा गया है।
 
-GITHUB UPLOAD:
-- ZIP extract karein.
-- PRIME-VIBE-APP-main folder ke andar ki sabhi files/folders repository ke main branch root mein upload/replace karein.
-- Commit changes karein. GitHub Actions mein PRIME VIBE APK Build run hoga.
-- Build successful hone par PRIME-VIBE-APK artifact download karke install karein.
+APK बनाने के लिए:
+1. कंप्यूटर पर Android Studio इंस्टॉल करें।
+2. Android Studio में इस ZIP को Extract करके "Open" करें।
+3. Gradle Sync पूरा होने दें और Android SDK 35 इंस्टॉल करें।
+4. ऊपर Build > Build Bundle(s) / APK(s) > Build APK(s) चुनें।
+5. APK का आउटपुट app/build/outputs/apk/debug/app-debug.apk में मिलेगा।
+6. APK अपने Android फोन में भेजकर इंस्टॉल करें (फोन में "Install unknown apps" की अनुमति लग सकती है)।
 
-FIREBASE RULES:
-- FIRESTORE_RULES_SECURE_REVIEW.txt proposed rules hain.
-- Live Rules ka backup liye bina paste/publish na karein.
-- Pehle test project ya controlled test accounts se verify karein.
-- Rules mein Super Owner UID aur admins/{uid} allow-list ka model hai.
-- Salon Owner ke liye salonStaff/{uid} document mein active:true aur salonId match hona chahiye.
-- Purane bookings jisme customerUid nahi hai, customer ki personal history mein nahi dikhenge.
+जरूरी सीमाएँ:
+- यह शुरुआती डेमो है; डेटा फिलहाल फोन/ऐप के स्थानीय स्टोरेज में रहता है।
+- असली OTP login, secure owner-only admin, cloud database, UPI payment gateway,
+  WhatsApp alerts, courier tracking और multi-device sync अभी जुड़े नहीं हैं।
+- Play Store पर डालने से पहले production backend, privacy policy, app signing,
+  testing और Google Play Developer account की जरूरत होगी।
+- Google Play पर पब्लिश करने के लिए अपने अकाउंट का उपयोग करें; पासवर्ड/OTP किसी से साझा न करें।
 
-TEST CHECKLIST:
-A. Super Owner: Admin login, salon list, bookings, orders, services, products.
-B. Salon Owner: approved account login; sirf apne salon ke bookings/orders/services/products.
-C. Customer: login karke booking; customerUid uski Firebase UID ke barabar save ho.
-D. Customer history: customer sirf apne UID ke records read kare.
-E. Doosre salon ke owner se pehle salon ka data read/update karke dekhein — access deny hona chahiye.
 
-LIMITATIONS:
-- Ye source-code package hai; live Firebase ya Android device test yahan se nahi hua.
-- Product image upload abhi included nahi hai.
-- UPI checkout payment gateway nahi hai; payment option/order request hi hai.
+GitHub Actions se APK build:
+- Project ke saare extracted files GitHub repository ke main branch me upload karein.
+- Actions tab me Build PRIME VIBE APK workflow select karke Run workflow karein.
+- Build complete hone par workflow run ke Artifacts section se PRIME-VIBE-debug-apk download karein.
+
+
+IMPORTANT UPDATE:
+- Android WebView ko Internet permission di gayi hai.
+- APK workflow ab saari HTML pages ko assets mein copy karta hai, sirf index.html nahi.
+- salon-profile.html mein Firebase script placement fix ki gayi hai.
+- Customer OTP button ke temporary alert popups hata diye gaye hain.
+
+Abhi bhi production se pehle:
+- Firestore Rules ko actual app ke har feature ke hisaab se secure aur test karna zaroori hai.
+- Is repository ke current Firestore Rules salon profile, salon applications, services aur products ke
+  read/write flows ko allow nahi karte. Isliye in features ko live test karne se pehle Rules update
+  aur security review zaroori hai.
+- Phone OTP ke liye Firebase Console mein Phone provider aur authorized domain sahi configure hona chahiye.
+- Is package ko Play Store-ready ya fully production-secure na samjhein.

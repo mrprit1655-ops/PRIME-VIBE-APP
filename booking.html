@@ -57,7 +57,6 @@ button,.btn{display:inline-block;background:var(--gold);color:#111;border:0;bord
 </nav>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
 const firebaseConfig={
 apiKey:"AIzaSyCELnbDbmhbzXzGeddpTgphhHIcnxW4f38",
@@ -69,34 +68,18 @@ appId:"1:64642254870:web:6a464f66fada5ecd3e0d37"
 };
 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
-const auth=firebase.auth();
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const salonId=params.get("salonId")||"";
 const salonName=params.get("salonName")||"";
 const service=params.get("serviceName")||"";
 const price=params.get("price")||"";
-let signedInUser=null;
 $("salonSummary").textContent=salonName ? "Salon: "+salonName : "Pehle Search se salon select karein. Salon name yahan dikh sakta hai.";
 if(service) $("serviceName").value=service;
 if(price && !Number.isNaN(Number(price))) $("price").value=Number(price);
 $("date").min=new Date().toLocaleDateString("en-CA");
-auth.onAuthStateChanged(user=>{
- signedInUser=user;
- if(!user){
-  $("result").hidden=false;
-  $("result").innerHTML='Booking ke liye pehle <a href="customer-app.html#customerLogin">Customer Login</a> karein.';
-  $("submitBtn").disabled=true;
- }else{
-  $("submitBtn").disabled=false;
-  const m=(user.email||"").match(/^mobile_(\d{10})@login\.primevibe\.invalid$/);
-  if(m) $("phone").value=m[1];
-  if(user.displayName) $("customerName").value=user.displayName;
- }
-});
 $("bookingForm").addEventListener("submit",async e=>{
  e.preventDefault();
- if(!signedInUser){location.href="customer-app.html#customerLogin";return;}
  const name=$("customerName").value.trim();
  const phone=$("phone").value.trim();
  const serviceName=$("serviceName").value.trim();
@@ -111,10 +94,10 @@ $("bookingForm").addEventListener("submit",async e=>{
  try{
   await db.collection("appointments").add({
    customerName:name,phone,serviceName,price:amount,date,time,
-   salonId,salonName,customerUid:signedInUser.uid,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   salonId,salonName,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
   result.hidden=false;
-  result.textContent="Booking request save ho gayi! Status: PENDING. Aap Profile > My Bookings mein status dekh sakte hain.";
+  result.textContent="Booking request Firebase mein save ho gayi! Status: PENDING. Salon ki confirmation ka intezar karein.";
   $("bookingForm").reset();
   $("salonSummary").textContent=salonName ? "Salon: "+salonName : "Appointment request submit ho gayi.";
  }catch(err){
