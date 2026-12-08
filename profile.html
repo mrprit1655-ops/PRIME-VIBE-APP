@@ -44,8 +44,9 @@ input{width:100%;padding:14px;background:#090909;color:white;border:1px solid #5
 <button class="btn" onclick="saveProfile()">Save Name</button>
 <div id="profileMessage" class="note" role="status">Apna naam add karke profile complete karein.</div>
 <h2>My Activity</h2>
-<a class="btn" href="booking.html">My Bookings</a>
+<a class="btn" href="#bookingHistory">My Bookings</a>
 <a class="btn-outline" href="customer-app.html">Find Salons</a>
+<div id="bookingHistory" class="note" role="status" style="margin-top:14px">Aapki bookings load ho rahi hain…</div>
 <h2>Account</h2>
 <button class="btn-outline" onclick="logout()">Logout</button>
 </section>
@@ -53,6 +54,7 @@ input{width:100%;padding:14px;background:#090909;color:white;border:1px solid #5
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig={
 apiKey:"AIzaSyCELnbDbmhbzXzGeddpTgphhHIcnxW4f38",
@@ -64,6 +66,7 @@ appId:"1:64642254870:web:6a464f66fada5ecd3e0d37"
 };
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();
+const db=firebase.firestore();
 const byId=id=>document.getElementById(id);
 function phoneFromUser(user){
  const email=(user.email||"");
@@ -79,8 +82,22 @@ auth.onAuthStateChanged(user=>{
  byId("greeting").textContent=user.displayName||"My Profile";
  byId("phoneLabel").textContent=phone;
  byId("customerName").value=user.displayName||"";
+ loadMyBookings(user);
  byId("profileMessage").textContent=user.displayName?"Profile details loaded.":"Apna naam add karke Save Name dabayein.";
 });
+
+async function loadMyBookings(user){
+ const box=byId("bookingHistory");
+ box.textContent="Aapki bookings load ho rahi hain…";
+ try{
+  const snap=await db.collection("appointments").where("customerUid","==",user.uid).get();
+  if(snap.empty){box.textContent="Abhi aapki koi booking nahi hai. Salon select karke appointment book karein.";return;}
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.time||"").localeCompare(String(a.time||"")));
+  box.innerHTML="<b>My Booking History</b>"+rows.map(x=>`<div style="border-top:1px solid #66532b;margin-top:12px;padding-top:10px"><b>${escapeHtml(x.salonName||"Salon")}</b><br>${escapeHtml(x.serviceName||"Service")} · ₹${Number(x.price||0)}<br>${escapeHtml(x.date||"")} · ${escapeHtml(x.time||"")}<br>Status: <b>${escapeHtml(String(x.status||"pending").toUpperCase())}</b></div>`).join("");
+ }catch(e){box.textContent="Booking history load nahi hui: "+e.message+". Firestore Rules mein customerUid ke basis par apni booking read karne ki permission honi chahiye.";}
+}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
 async function saveProfile(){
  const user=auth.currentUser;
  if(!user){byId("profileMessage").textContent="Pehle login karein.";return;}

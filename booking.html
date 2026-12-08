@@ -57,6 +57,7 @@ button,.btn{display:inline-block;background:var(--gold);color:#111;border:0;bord
 </nav>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
 const firebaseConfig={
 apiKey:"AIzaSyCELnbDbmhbzXzGeddpTgphhHIcnxW4f38",
@@ -68,6 +69,7 @@ appId:"1:64642254870:web:6a464f66fada5ecd3e0d37"
 };
 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
+const auth=firebase.auth();
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const salonId=params.get("salonId")||"";
@@ -78,10 +80,16 @@ $("salonSummary").textContent=salonName ? "Salon: "+salonName : "Pehle Search se
 if(service) $("serviceName").value=service;
 if(price && !Number.isNaN(Number(price))) $("price").value=Number(price);
 $("date").min=new Date().toLocaleDateString("en-CA");
+auth.onAuthStateChanged(user=>{
+ if(user){if(user.displayName&&!$("customerName").value)$("customerName").value=user.displayName;const m=(user.email||"").match(/^mobile_(\d{10})@login\.primevibe\.invalid$/);if(m&&!$("phone").value)$("phone").value=m[1];}
+ else {$("salonSummary").textContent+=" Login zaroori hai: Search page par login karein.";}
+});
 $("bookingForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const name=$("customerName").value.trim();
- const phone=$("phone").value.trim();
+ const user=auth.currentUser;
+ if(!user){result.hidden=false;result.textContent="Booking ke liye pehle Search page par mobile number aur password se login karein.";return;}
+ const name=$("customerName").value.trim()||(user.displayName||"");
+ const phone=$("phone").value.trim()||((user.email||"").match(/^mobile_(\d{10})@login\.primevibe\.invalid$/)||[])[1]||"";
  const serviceName=$("serviceName").value.trim();
  const amount=Number($("price").value);
  const date=$("date").value;
@@ -93,7 +101,7 @@ $("bookingForm").addEventListener("submit",async e=>{
  $("submitBtn").disabled=true;$("submitBtn").textContent="Saving…";
  try{
   await db.collection("appointments").add({
-   customerName:name,phone,serviceName,price:amount,date,time,
+   customerUid:user.uid,customerName:name,phone,serviceName,price:amount,date,time,
    salonId,salonName,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
   result.hidden=false;

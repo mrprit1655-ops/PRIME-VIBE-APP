@@ -1,44 +1,16 @@
-PRIME VIBE — UPDATED PROJECT PACKAGE
+PRIME VIBE – Consolidated customer update
 
-What was updated:
-- Kept index.html (the approved Home Page design) unchanged.
-- Applied consistent Black & Gold mobile styling to Customer App, Admin Panel,
-  Salon Owner Portal and Salon Profile.
-- Added a common bottom navigation to the supporting pages.
-- Customer salon cards now open the dedicated salon-profile.html page.
-- Increased Android versionCode/versionName for the next APK build.
+Is update mein:
+1. Customer Profile mein Firebase se current user ki bookings load karne ka section add kiya gaya hai.
+2. Booking submit karne se pehle customer login zaroori hai; booking document mein customerUid save hota hai. Mobile login account se phone number auto-fill hota hai.
+3. Salon profile ka bottom navigation ab sahi Booking, Store aur Profile pages kholta hai.
+4. FIRESTORE_RULES.txt mein customer ko sirf apni customerUid wali bookings read karne aur authenticated booking create karne ke rules diye gaye hain.
 
-Important limitations to resolve before production:
-- FIRESTORE_RULES.txt intentionally denies reads and writes for most collections.
-  Therefore several Admin, owner, follower, review and booking-management features
-  will not work until secure role-based Firestore rules are designed and tested.
-- Do not replace Firestore rules with public read/write rules.
-- Firebase Storage is not configured in this package; image upload remains deferred.
-- Phone OTP requires Firebase Authentication configuration and a supported web origin.
-  Test it on the hosted GitHub Pages site before relying on it inside the APK.
-- The APK workflow builds from the HTML files in the repository. After uploading
-  and committing these files to the main branch, wait for the GitHub Actions run
-  to finish successfully, then download the newest PRIME-VIBE-APK artifact.
+Zaroori setup:
+- GitHub repository mein files upload/replace karke commit karein.
+- Firebase Console > Firestore Database > Rules mein FIRESTORE_RULES.txt ko pehle review karein, phir publish karein. Live rules ko bina review overwrite na karein.
+- Purani bookings jinmein customerUid nahi hai, nayi customer history query mein nahi dikhenगी.
+- Store catalogue/checkout abhi active nahi hai. Current project files mein product create/manage schema maujood nahi tha; bina owner/admin product workflow aur matching secure rules ke orders enable karna unsafe hoga.
+- Admin aur salon-owner role permissions is update mein nahi badle gaye.
 
-Original project files were retained; no old file was intentionally deleted.
-
-
-Navigation update:
-- Home, Search, Booking, Store aur Profile ke bottom navigation links ab alag HTML pages kholte hain.
-- Booking, Store aur Profile pages abhi basic navigation pages hain; unke full backend features abhi connect nahi hain.
-
-PRIME VIBE – Profile Update
-
-- Profile page now checks Firebase Authentication state.
-- Logged-in customer can view their mobile login ID, add/update display name, open My Bookings, find salons, and log out.
-- Logged-out customer sees a direct link to Customer Login.
-- Customer name is saved to Firebase Authentication displayName, not stored as a password or plaintext credential in Firestore.
-- This update does not yet connect booking history to a customer account. That requires consistent customer UID linkage in booking records and appropriate Firestore rules.
-
-
-Consolidated page update (Dec 2026):
-- Home shortcuts now open the matching Search, Booking, Store and Profile pages.
-- Booking page uses the full appointment request form.
-- Salon profile Book Now passes salon ID and salon name to the booking form.
-- Existing Firebase project/config and user data are not migrated or deleted.
-- Store product catalogue/payment integration remains pending Firebase product data and payment setup.
+Validation: HTML JavaScript syntax check kiya gaya. Live Firebase project par runtime test is ZIP se nahi kiya gaya.
