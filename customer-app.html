@@ -85,7 +85,7 @@
       <div class="field"><label for="bookingSalon">Salon</label><select id="bookingSalon"><option value="">Pehle Search se salon select karein</option></select></div>
       <div class="field"><label for="bookingName">Your Name</label><input id="bookingName" placeholder="Apna naam"></div>
       <div class="field"><label for="bookingPhone">Mobile Number</label><input id="bookingPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10 digit mobile number"></div>
-      <div class="field"><label for="bookingService">Service</label><input id="bookingService" placeholder="Jaise Haircut"></div>
+      <div class="field"><label for="bookingService">Service</label><select id="bookingService" disabled><option value="">Pehle salon select karein</option></select></div><div class="field"><label for="bookingServicePrice">Service Price</label><input id="bookingServicePrice" readonly placeholder="Service select karein"></div>
       <div class="field"><label for="bookingDate">Date</label><input id="bookingDate" type="date"></div>
       <div class="field"><label for="bookingTime">Time</label><input id="bookingTime" type="time"></div>
       <button class="btn" onclick="saveBooking()">Request Appointment</button>
@@ -214,7 +214,7 @@
         if (usernameSnap.exists()) throw new Error("Yeh User ID pehle se li ja chuki hai. Koi doosri User ID chunein.");
         tx.set(usernameRef, { uid: createdUser.uid, createdAt: serverTimestamp() });
         tx.set(customerRef, {
-          uid: createdUser.uid, name, email, phone: "+91" + phoneDigits,
+          uid: createdUser.uid, name, email, phone: phoneDigits,
           phoneVerified: false, address, userId, role: "customer",
           emailVerified: false, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
         }, { merge: true });
@@ -299,6 +299,9 @@
       });
     } catch(e) { $("salonList").textContent="Salon list load nahi hui. Firestore rules aur salons collection check karein."; }
   }
+  async function loadBookingServices(salonId){const select=$("bookingService");select.innerHTML='<option value="">Service select karein</option>';select.disabled=true;$("bookingServicePrice").value="";if(!salonId)return;try{const q=query(collection(db,"services"),where("salonId","==",salonId),where("active","==",true));const snap=await getDocs(q);snap.forEach(d=>{const s=d.data(),opt=document.createElement("option");opt.value=d.id;opt.textContent=(s.name||"Service")+" — ₹"+Number(s.price||0);opt.dataset.price=String(s.price);select.append(opt);});select.disabled=snap.empty;if(snap.empty)select.innerHTML='<option value="">Active service available nahi hai</option>';}catch(e){status(errorText(e),"error","bookingStatus");}}
+  $("bookingSalon").addEventListener("change",e=>loadBookingServices(e.target.value));
+  $("bookingService").addEventListener("change",e=>{const opt=e.target.selectedOptions[0];$("bookingServicePrice").value=opt&&opt.dataset.price!==undefined?"₹"+opt.dataset.price:"";});
   window.saveBooking = async function() {
     try {
       if (!ready()) return;
@@ -306,11 +309,11 @@
       if(!user) throw new Error("Appointment book karne ke liye pehle login karein.");
       await reload(user);
       if(!user.emailVerified) throw new Error("Booking se pehle Gmail verify karein.");
-      const salonId=$("bookingSalon").value, name=$("bookingName").value.trim(), phone=$("bookingPhone").value.trim(), service=$("bookingService").value.trim(), date=$("bookingDate").value, time=$("bookingTime").value;
-      if(!salonId||!name||!/^\d{10}$/.test(phone)||!service||!date||!time) throw new Error("Sabhi booking details sahi se bharein.");
+      const salonId=$("bookingSalon").value, name=$("bookingName").value.trim(), phone=$("bookingPhone").value.trim(), serviceId=$("bookingService").value, date=$("bookingDate").value, time=$("bookingTime").value;
+      if(!salonId||!name||!/^[6-9]\d{9}$/.test(phone)||!serviceId||!date||!time) throw new Error("Sabhi booking details sahi se bharein.");
       const salonSnap=await getDoc(doc(db,"salons",salonId));
       if(!salonSnap.exists() || salonSnap.data().status!=="approved") throw new Error("Yeh salon abhi booking ke liye available nahi hai.");
-      await addDoc(collection(db,"appointments"),{customerUid:user.uid,customerName:name,phone:"+91"+phone,salonId,salonName:salonSnap.data().name||salonSnap.data().salonName||"Salon",service,date,time,status:"pending",createdAt:serverTimestamp()});
+      const serviceSnap=await getDoc(doc(db,"services",serviceId));if(!serviceSnap.exists())throw new Error("Service available nahi hai.");const serviceData=serviceSnap.data();if(serviceData.active!==true||serviceData.salonId!==salonId)throw new Error("Service ab booking ke liye available nahi hai.");await addDoc(collection(db,"appointments"),{customerUid:user.uid,customerName:name,phone,salonId,salonName:salonSnap.data().salonName||salonSnap.data().name||"Salon",serviceId,serviceName:serviceData.name,price:serviceData.price,date,time,status:"pending",createdAt:serverTimestamp()});
       status("Appointment request submit ho gayi. Salon confirmation ka wait karein.","success","bookingStatus");
       await loadBookings(user);
     } catch(e) { status(errorText(e),"error","bookingStatus"); }

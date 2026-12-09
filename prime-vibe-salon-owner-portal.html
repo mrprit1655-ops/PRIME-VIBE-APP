@@ -81,7 +81,7 @@ input:focus,textarea:focus{outline:1px solid #d8b45a;border-color:#d8b45a}
 <label>Mobile Number</label>
 <input id="editPhone" type="tel" maxlength="10" placeholder="Mobile number">
 <button onclick="saveProfile()">Save Profile</button>
-  </div>
+  <div class="card"><h2>Manage Services & Prices</h2><p class="small">Add, edit ya deactivate karein. Purani bookings safe rakhne ke liye delete nahi hoti.</p><label>Service Name</label><input id="serviceNameInput" maxlength="100" placeholder="Haircut"><label>Price (₹)</label><input id="servicePriceInput" type="number" min="0" step="1" placeholder="199"><input id="editingServiceId" type="hidden"><button onclick="saveSalonService()">Save Service</button><button class="alt" onclick="resetSalonServiceForm()">Clear</button><div id="serviceManagerStatus" class="note"></div><div id="ownerServices"></div></div></div>
 </div>
 </div>
 </main>
@@ -152,11 +152,14 @@ async function showAccount(user){
 el("editAddress").value=s.address||a.address||"";
 el("editPhone").value=s.phone||a.phone||"";
    el("salonDashboard").classList.remove("hidden");
+   await loadOwnerServices();
  }
 }
  }catch(e){el("status").textContent="Status load nahi hua: "+e.message}
 }
-async function saveProfile(){
+function resetSalonServiceForm(){el("editingServiceId").value="";el("serviceNameInput").value="";el("servicePriceInput").value="";}
+async function loadOwnerServices(){const u=auth.currentUser;if(!u||u.uid===SUPER_OWNER_UID)return;const box=el("ownerServices");box.textContent="Loading...";try{const snap=await db.collection("services").where("salonId","==",u.uid).get();box.innerHTML="";if(snap.empty){box.textContent="Abhi koi service add nahi hai.";return;}snap.forEach(d=>{const s=d.data(),row=document.createElement("div");row.className="application";const p=document.createElement("p");p.textContent=(s.name||"Service")+" — ₹"+Number(s.price||0)+" — "+(s.active===true?"Active":"Inactive");const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>{el("editingServiceId").value=d.id;el("serviceNameInput").value=s.name||"";el("servicePriceInput").value=String(s.price??"");};const toggle=document.createElement("button");toggle.className="alt";toggle.textContent=s.active===true?"Deactivate":"Activate";toggle.onclick=async()=>{try{await db.collection("services").doc(d.id).update({active:s.active!==true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});await loadOwnerServices();}catch(e){el("serviceManagerStatus").textContent=e.message;}};row.append(p,edit,toggle);box.append(row);});}catch(e){box.textContent="Services load nahi hui: "+e.message;}}
+async function saveSalonService(){const u=auth.currentUser;if(!u||u.uid===SUPER_OWNER_UID){el("serviceManagerStatus").textContent="Salon owner login zaroori hai.";return;}const name=el("serviceNameInput").value.trim(),price=Number(el("servicePriceInput").value),id=el("editingServiceId").value;if(name.length<2||!Number.isFinite(price)||price<0){el("serviceManagerStatus").textContent="Service name aur valid price bharein.";return;}try{const ref=id?db.collection("services").doc(id):db.collection("services").doc();if(id)await ref.update({name,price,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});else await ref.set({salonId:u.uid,name,price,active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});resetSalonServiceForm();el("serviceManagerStatus").textContent="Service save ho gayi.";await loadOwnerServices();}catch(e){el("serviceManagerStatus").textContent="Save nahi hua: "+e.message;}}async function saveProfile(){
  const user=auth.currentUser;
  if(!user){say("Please login first.");return;}
  const bio=el("editBio").value.trim();

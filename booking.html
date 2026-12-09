@@ -36,9 +36,9 @@ button,.btn{display:inline-block;background:var(--gold);color:#111;border:0;bord
 <label for="phone">Mobile Number</label>
 <input id="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" required pattern="[6-9][0-9]{9}" placeholder="10 digit mobile number">
 <label for="serviceName">Service</label>
-<input id="serviceName" required maxlength="100" placeholder="Jaise Haircut">
+<select id="serviceName" required disabled><option value="">Salon select karein</option></select>
 <label for="price">Service Price (₹)</label>
-<input id="price" type="number" min="0" step="1" required placeholder="Price">
+<input id="price" type="number" readonly required placeholder="Service select karein">
 <label for="date">Appointment Date</label>
 <input id="date" type="date" required>
 <label for="time">Appointment Time</label>
@@ -74,12 +74,14 @@ const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const salonId=params.get("salonId")||"";
 const salonName=params.get("salonName")||"";
-const service=params.get("serviceName")||"";
-const price=params.get("price")||"";
+const requestedServiceId=params.get("serviceId")||"";
 $("salonSummary").textContent=salonName ? "Salon: "+salonName : "Pehle Search se salon select karein. Salon name yahan dikh sakta hai.";
-if(service) $("serviceName").value=service;
-if(price && !Number.isNaN(Number(price))) $("price").value=Number(price);
+
 $("date").min=new Date().toLocaleDateString("en-CA");
+let selectedService=null;
+async function loadServices(){const select=$("serviceName");select.innerHTML='<option value="">Service select karein</option>';select.disabled=true;$("price").value="";if(!salonId)return;try{const salon=await db.collection("salons").doc(salonId).get();if(!salon.exists||salon.data().status!=="approved")throw new Error("Salon available nahi hai.");$("salonSummary").textContent="Salon: "+(salon.data().salonName||salonName||"Salon");const snap=await db.collection("services").where("salonId","==",salonId).where("active","==",true).get();snap.forEach(d=>{const s=d.data(),opt=document.createElement("option");opt.value=d.id;opt.textContent=(s.name||"Service")+" — ₹"+Number(s.price||0);select.append(opt);});select.disabled=snap.empty;if(snap.empty)select.innerHTML='<option value="">Active service available nahi hai</option>';if(requestedServiceId&&snap.docs.some(d=>d.id===requestedServiceId)){select.value=requestedServiceId;select.dispatchEvent(new Event("change"));}}catch(e){$("result").hidden=false;$("result").textContent="Service load nahi hui: "+e.message;}}
+$("serviceName").addEventListener("change",async()=>{selectedService=null;$("price").value="";const id=$("serviceName").value;if(!id)return;try{const d=await db.collection("services").doc(id).get();if(!d.exists)throw new Error("Service nahi mili.");const s=d.data();if(s.active!==true||s.salonId!==salonId)throw new Error("Service inactive hai.");selectedService={id,name:s.name,price:s.price};$("price").value=String(s.price);}catch(e){$("result").hidden=false;$("result").textContent=e.message;}});
+loadServices();
 auth.onAuthStateChanged(user=>{
  if(user){if(user.displayName&&!$("customerName").value)$("customerName").value=user.displayName;const m=(user.email||"").match(/^mobile_(\d{10})@login\.primevibe\.invalid$/);if(m&&!$("phone").value)$("phone").value=m[1];}
  else {$("salonSummary").textContent+=" Login zaroori hai: Search page par login karein.";}
@@ -90,20 +92,18 @@ $("bookingForm").addEventListener("submit",async e=>{
  if(!user){result.hidden=false;result.textContent="Booking ke liye pehle Search page par mobile number aur password se login karein.";return;}
  const name=$("customerName").value.trim()||(user.displayName||"");
  const phone=$("phone").value.trim()||((user.email||"").match(/^mobile_(\d{10})@login\.primevibe\.invalid$/)||[])[1]||"";
- const serviceName=$("serviceName").value.trim();
+ const serviceId=$("serviceName").value;
  const amount=Number($("price").value);
  const date=$("date").value;
  const time=$("time").value;
  const result=$("result");
  if(!/^[6-9][0-9]{9}$/.test(phone)){result.hidden=false;result.textContent="Sahi 10 digit Indian mobile number dalein.";return;}
- if(!name||!serviceName||!date||!time||!Number.isFinite(amount)||amount<0){result.hidden=false;result.textContent="Sabhi details sahi tarah bharein.";return;}
+ if(!name||!serviceId||!selectedService||!date||!time||!Number.isFinite(amount)||amount<0){result.hidden=false;result.textContent="Active service aur sabhi details select karein.";return;}
  if(date<$("date").min){result.hidden=false;result.textContent="Aaj ya aane wali date chunein.";return;}
  $("submitBtn").disabled=true;$("submitBtn").textContent="Saving…";
  try{
-  await db.collection("appointments").add({
-   customerUid:user.uid,customerName:name,phone,serviceName,price:amount,date,time,
-   salonId,salonName,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
+  const latest=await db.collection("services").doc(serviceId).get();if(!latest.exists||latest.data().active!==true||latest.data().salonId!==salonId||latest.data().name!==selectedService.name||Number(latest.data().price)!==amount)throw new Error("Service ya price badal gaya hai. Dobara select karein.");
+  await db.collection("appointments").add({customerUid:user.uid,customerName:name,phone,serviceId,serviceName:latest.data().name,price:latest.data().price,date,time,salonId,salonName:$("salonSummary").textContent.replace(/^Salon:\s*/,""),status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   result.hidden=false;
   result.textContent="Booking request Firebase mein save ho gayi! Status: PENDING. Salon ki confirmation ka intezar karein.";
   $("bookingForm").reset();
