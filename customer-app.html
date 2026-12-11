@@ -29,6 +29,16 @@
     .small{font-size:13px}.divider{height:1px;background:var(--line);margin:18px 0}
     @media(min-width:700px){main{padding-top:28px}.hero{padding:40px}.card{padding:28px}}
   </style>
+
+<style id="pv-page-loader-style">
+#pv-page-loader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle,#211b10 0,#090909 62%);opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease}
+#pv-page-loader.pv-show{opacity:1;visibility:visible}
+.pv-loader-mark{width:104px;height:104px;display:grid;place-items:center;position:relative;color:#d8b45a}
+.pv-loader-mark svg{width:88px;height:88px;filter:drop-shadow(0 0 14px #d8b45a55);animation:pv-scissor-open .72s ease-in-out infinite alternate}
+.pv-loader-word{position:absolute;top:100px;white-space:nowrap;color:#f0d58a;font:800 12px/1 system-ui,sans-serif;letter-spacing:4px}
+@keyframes pv-scissor-open{from{transform:rotate(-18deg) scale(.94)}to{transform:rotate(18deg) scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.pv-loader-mark svg{animation:none}}
+</style>
 </head>
 <body>
 <header><div class="brand">PRIME VIBE</div><div class="tag">LUXURY GROOMING · BEAUTY · STYLE</div></header>
@@ -347,6 +357,39 @@
   } else {
     status("Firebase config set karna baaki hai. Neeche diye gaye setup steps follow karein.","error");
   }
+</script>
+
+<div id="pv-page-loader" aria-hidden="true">
+ <div class="pv-loader-mark">
+  <svg viewBox="0 0 100 100" role="img" aria-label="PRIME VIBE scissors">
+   <g fill="none" stroke="#d8b45a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="23" cy="76" r="10"/><circle cx="23" cy="24" r="10"/>
+    <path d="M31 30L78 76M31 70L78 24"/>
+    <path d="M48 50L87 87M48 50L87 13" opacity=".9"/>
+   </g>
+   <circle cx="48" cy="50" r="4" fill="#f3d98d"/>
+  </svg>
+  <div class="pv-loader-word">PRIME VIBE</div>
+ </div>
+</div>
+<script id="pv-page-loader-script">
+(function(){
+ const loader=document.getElementById('pv-page-loader');
+ if(!loader)return;
+ let busy=false;
+ document.addEventListener('click',function(event){
+  const link=event.target.closest('a[href]');
+  if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  const href=link.getAttribute('href')||'';
+  if(!href||href.startsWith('#')||href.startsWith('javascript:')||link.target==='_blank'||link.hasAttribute('download'))return;
+  let destination;
+  try{destination=new URL(href,window.location.href)}catch(_){return}
+  if(destination.href===window.location.href)return;
+  if(busy)return;
+  busy=true;event.preventDefault();loader.classList.add('pv-show');
+  window.setTimeout(function(){window.location.href=destination.href},420);
+ },true);
+})();
 </script>
 </body>
 </html>
