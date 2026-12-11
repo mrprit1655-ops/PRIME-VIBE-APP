@@ -114,7 +114,7 @@
 
   <section id="profile" class="view">
     <h2>Customer <span class="gold">Profile</span></h2>
-    <div class="card"><h3 id="profileTitle">Welcome to PRIME VIBE</h3><p id="profileDescription" class="muted">Apne account mein login karke profile aur bookings dekhein.</p><div id="profileDetails" class="notice">Customer account banane ya login karne ke liye Search page par jaayein.</div><button class="btn" onclick="showView('search')">Open Customer Login</button></div>
+    <div class="card"><h3 id="profileTitle">Welcome to PRIME VIBE</h3><p id="profileDescription" class="muted">Apne account mein login karke profile aur bookings dekhein.</p><div id="profileDetails" class="notice">Customer account banane ya login karne ke liye Search page par jaayein.</div><button id="profileLoginButton" class="btn" onclick="showView('search')">Open Customer Login</button></div>
   </section>
 
   <section id="salonJoin" class="view">
@@ -265,6 +265,7 @@
       }
       await loadCustomer(result.user);
       status("Login successful. Welcome to PRIME VIBE!", "success");
+      showView("profile");
     } catch(e) { status(errorText(e), "error"); }
   };
   window.resetEmailPassword = async function() {
@@ -294,11 +295,12 @@
     if (data.address) details.push("Address: " + data.address);
     $("profileDetails").textContent = details.join(" • ") || "Account details load ho rahi hain.";
     $("customerLogout").classList.remove("hidden");
+    $("profileLoginButton")?.classList.add("hidden");
     if (data.phone) $("bookingPhone").value = data.phone.replace(/^\+91/, "");
     if (name) $("bookingName").value = name;
   };
   window.logoutCustomer = async function() {
-    try { await signOut(auth); $("customerLogout").classList.add("hidden"); $("profileTitle").textContent="Welcome to PRIME VIBE"; $("profileDetails").textContent="Login karne ke liye Search page par jaayein."; $("myBookings").textContent="Login ke baad bookings yahan dikhenge."; status("Logout ho gaya.","success"); }
+    try { await signOut(auth); $("customerLogout").classList.add("hidden"); $("profileLoginButton")?.classList.remove("hidden"); $("profileTitle").textContent="Welcome to PRIME VIBE"; $("profileDetails").textContent="Login karne ke liye Search page par jaayein."; $("myBookings").textContent="Login ke baad bookings yahan dikhenge."; status("Logout ho gaya.","success"); }
     catch(e){status(errorText(e),"error");}
   };
   async function loadSalons() {
@@ -354,7 +356,7 @@
         if(user){
           try {
             await reload(user);
-            if (user.emailVerified) await loadCustomer(user);
+            if (user.emailVerified) { await loadCustomer(user); showView("profile"); }
             else { $("customerLogout").classList.add("hidden"); status("Gmail verification pending hai. Inbox mein verification link open karein.", "error"); }
           } catch(e) { status(errorText(e), "error"); }
         } else {
