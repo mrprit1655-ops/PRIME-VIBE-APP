@@ -137,6 +137,16 @@ service cloud.firestore {
       allow read, write: if isOwner() || isAdmin();
     }
 
+    match /usernames/{usernameId} {
+      // Customer signup checks whether a username is already taken.
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() &&
+        request.resource.data.keys().hasOnly(['uid','createdAt']) &&
+        request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
     match /customers/{customerId} {
       allow read, create, update: if signedIn() && request.auth.uid == customerId;
       allow delete: if isOwner() || isAdmin();
