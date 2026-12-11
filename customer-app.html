@@ -184,11 +184,20 @@
     return id;
   }
   window.showView = function(id) {
-    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
-    document.querySelectorAll(".bottom button").forEach(b => b.classList.toggle("active", b.dataset.view === id));
-    window.scrollTo({top:0,behavior:"smooth"});
-    if (id === "booking" && auth?.currentUser) loadBookings(auth.currentUser);
-    if (id === "search") loadSalons();
+    const target = document.getElementById(id);
+    if (!target) return;
+    const current = document.querySelector(".view.active");
+    if (current?.id === id) return;
+    const loader = document.getElementById("pv-page-loader");
+    if (loader) loader.classList.add("pv-show");
+    window.setTimeout(() => {
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
+      document.querySelectorAll(".bottom button").forEach(b => b.classList.toggle("active", b.dataset.view === id));
+      window.scrollTo({top:0,behavior:"auto"});
+      if (id === "booking" && auth?.currentUser) loadBookings(auth.currentUser);
+      if (id === "search") loadSalons();
+      if (loader) loader.classList.remove("pv-show");
+    }, 420);
   };
   window.setAuthMode = function(mode) {
     $("registerPanel").classList.toggle("hidden", mode !== "register");
