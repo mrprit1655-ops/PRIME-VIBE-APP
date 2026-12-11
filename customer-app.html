@@ -324,7 +324,7 @@
       const q=query(collection(db,"appointments"),where("customerUid","==",user.uid),limit(50));
       const snap=await getDocs(q);const el=$("myBookings");el.innerHTML="";
       if(snap.empty){el.textContent="Abhi koi booking nahi hai.";return;}
-      snap.forEach(d=>{const b=d.data();const p=document.createElement("p");p.textContent=`${b.salonName||"Salon"} — ${b.service||""} — ${b.date||""} ${b.time||""} — ${b.status||"pending"}`;el.append(p);});
+      snap.forEach(d=>{const b=d.data();const p=document.createElement("p");p.textContent=`${b.salonName||"Salon"} — ${b.serviceName||b.service||""} — ${b.date||""} ${b.time||""} — ${b.status||"pending"}`;el.append(p);});
     }catch(e){$("myBookings").textContent="Bookings load nahi hui. Firestore rules check karein.";}
   }
 
