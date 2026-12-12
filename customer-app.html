@@ -12,7 +12,7 @@
     .brand{font-size:30px;font-weight:900;letter-spacing:4px;color:var(--gold);line-height:1.1}.tag{font-size:11px;letter-spacing:3px;color:#ddd;margin-top:5px}
     main{max-width:760px;margin:auto;padding:18px 16px 30px}.view{display:none}.view.active{display:block}
     h1,h2,h3{line-height:1.2}h1{font-size:clamp(30px,7vw,48px);margin:10px 0 18px}h2{font-size:25px;margin:12px 0 18px}h3{margin:4px 0 10px}
-    .gold{color:var(--gold)}.muted{color:var(--muted)}.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;margin:14px 0}
+    .customer-profile-head{display:flex;align-items:center;gap:16px;margin-bottom:14px}.customer-avatar{width:96px;height:96px;flex:0 0 96px;border-radius:50%;border:2px solid var(--gold);background:linear-gradient(145deg,#514018,#17130b);display:grid;place-items:center;color:var(--gold2);font-size:28px;font-weight:900;background-size:cover;background-position:center;overflow:hidden}.customer-profile-stats{display:flex;justify-content:space-around;text-align:center;padding:14px 4px;margin:14px 0;border-block:1px solid var(--line)}.customer-profile-stats div{display:grid}.customer-profile-stats strong{color:var(--gold2);font-size:18px}.customer-profile-stats span{font-size:12px;color:var(--muted)}.gold{color:var(--gold)}.muted{color:var(--muted)}.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;margin:14px 0}
     .hero{background:radial-gradient(circle at 90% 10%,#59451b 0,transparent 42%),linear-gradient(135deg,#1c1a14,#111);padding:28px 22px;border-radius:28px;border:1px solid #49402b;margin:14px 0 28px}
     .eyebrow{letter-spacing:4px;font-size:12px;color:var(--gold);font-weight:800}.hero p{font-size:18px;color:#c7c2b8}
     .actions,.tabs{display:flex;gap:10px;flex-wrap:wrap}.btn{border:1px solid var(--gold);border-radius:13px;background:var(--gold);color:#15120a;padding:13px 17px;font-weight:800;font-size:15px;cursor:pointer}
@@ -29,11 +29,21 @@
     .small{font-size:13px}.divider{height:1px;background:var(--line);margin:18px 0}
     @media(min-width:700px){main{padding-top:28px}.hero{padding:40px}.card{padding:28px}}
   </style>
+
+<style id="pv-page-loader-style">
+#pv-page-loader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle,#211b10 0,#090909 62%);opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease}
+#pv-page-loader.pv-show{opacity:1;visibility:visible}
+.pv-loader-mark{width:104px;height:104px;display:grid;place-items:center;position:relative;color:#d8b45a}
+.pv-loader-mark svg{width:88px;height:88px;filter:drop-shadow(0 0 14px #d8b45a55);animation:pv-scissor-open .72s ease-in-out infinite alternate}
+.pv-loader-word{position:absolute;top:100px;white-space:nowrap;color:#f0d58a;font:800 12px/1 system-ui,sans-serif;letter-spacing:4px}
+@keyframes pv-scissor-open{from{transform:rotate(-18deg) scale(.94)}to{transform:rotate(18deg) scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.pv-loader-mark svg{animation:none}}
+</style>
 </head>
 <body>
 <header><div class="brand">PRIME VIBE</div><div class="tag">LUXURY GROOMING · BEAUTY · STYLE</div></header>
 <main>
-  <section id="home" class="view active">
+  <section id="home" class="view">
     <div class="hero">
       <div class="eyebrow">WELCOME TO PRIME VIBE</div>
       <h1>LOOK GOOD.<br><span class="gold">FEEL CONFIDENT.</span></h1>
@@ -50,6 +60,35 @@
 
   <section id="search" class="view">
     <h2>Salon <span class="gold">Discovery</span></h2>
+    <h3>Approved Salons</h3><div id="salonList"><p class="muted">Salons load karne ke liye Firebase connect karein.</p></div>
+  </section>
+
+  <section id="booking" class="view">
+    <h2>Book Your <span class="gold">Appointment</span></h2>
+    <div class="card">
+      <h3>Book Appointment</h3><p class="muted">Salon aur service confirm karke apni pasand ki date aur time chunein.</p>
+      <div class="field"><label for="bookingSalon">Salon</label><select id="bookingSalon"><option value="">Pehle Search se salon select karein</option></select></div>
+      <div class="field"><label for="bookingName">Your Name</label><input id="bookingName" placeholder="Apna naam"></div>
+      <div class="field"><label for="bookingPhone">Mobile Number</label><input id="bookingPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10 digit mobile number"></div>
+      <div class="field"><label for="bookingService">Service</label><select id="bookingService" disabled><option value="">Pehle salon select karein</option></select></div><div class="field"><label for="bookingServicePrice">Service Price</label><input id="bookingServicePrice" readonly placeholder="Service select karein"></div>
+      <div class="field"><label for="bookingDate">Date</label><input id="bookingDate" type="date"></div>
+      <div class="field"><label for="bookingTime">Time</label><input id="bookingTime" type="time"></div>
+      <button class="btn" onclick="saveBooking()">Request Appointment</button>
+      <div id="bookingStatus" class="status" role="status" aria-live="polite"></div>
+    </div>
+    <div class="card"><h3>My Bookings</h3><div id="myBookings" class="muted">Login ke baad bookings yahan dikhenge.</div></div>
+  </section>
+
+  <section id="store" class="view">
+    <h2>PRIME VIBE <span class="gold">Store</span></h2>
+    <div class="card"><h3>Grooming Essentials</h3><p class="muted">Salon products aur grooming essentials ka section.</p>
+      <div class="notice">Product catalogue, stock, delivery aur payment gateway admin setup ke baad connect honge. Is page par abhi koi payment active nahi hai.</div>
+      <button class="btn" onclick="showView('search')">Explore Salons</button>
+    </div>
+  </section>
+
+  <section id="profile" class="view active">
+    <h2>Customer <span class="gold">Profile</span></h2>
     <div class="card">
       <h3>Customer Account</h3>
       <p class="muted">Account banane ke liye apni details bharein. Login Gmail aur password se hoga; User ID aapki profile pehchaan hogi.</p>
@@ -75,36 +114,8 @@
       <button id="customerLogout" class="btn secondary hidden" onclick="logoutCustomer()">Logout</button>
       <p class="small muted">Password Firebase Authentication mein securely manage hota hai. Firestore mein password save nahi hota. Mobile number contact detail rahega, verified nahi.</p>
     </div>
-    <h3>Approved Salons</h3><div id="salonList"><p class="muted">Salons load karne ke liye Firebase connect karein.</p></div>
-  </section>
 
-  <section id="booking" class="view">
-    <h2>Book Your <span class="gold">Appointment</span></h2>
-    <div class="card">
-      <h3>Book Appointment</h3><p class="muted">Salon aur service confirm karke apni pasand ki date aur time chunein.</p>
-      <div class="field"><label for="bookingSalon">Salon</label><select id="bookingSalon"><option value="">Pehle Search se salon select karein</option></select></div>
-      <div class="field"><label for="bookingName">Your Name</label><input id="bookingName" placeholder="Apna naam"></div>
-      <div class="field"><label for="bookingPhone">Mobile Number</label><input id="bookingPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10 digit mobile number"></div>
-      <div class="field"><label for="bookingService">Service</label><input id="bookingService" placeholder="Jaise Haircut"></div>
-      <div class="field"><label for="bookingDate">Date</label><input id="bookingDate" type="date"></div>
-      <div class="field"><label for="bookingTime">Time</label><input id="bookingTime" type="time"></div>
-      <button class="btn" onclick="saveBooking()">Request Appointment</button>
-      <div id="bookingStatus" class="status" role="status" aria-live="polite"></div>
-    </div>
-    <div class="card"><h3>My Bookings</h3><div id="myBookings" class="muted">Login ke baad bookings yahan dikhenge.</div></div>
-  </section>
-
-  <section id="store" class="view">
-    <h2>PRIME VIBE <span class="gold">Store</span></h2>
-    <div class="card"><h3>Grooming Essentials</h3><p class="muted">Salon products aur grooming essentials ka section.</p>
-      <div class="notice">Product catalogue, stock, delivery aur payment gateway admin setup ke baad connect honge. Is page par abhi koi payment active nahi hai.</div>
-      <button class="btn" onclick="showView('search')">Explore Salons</button>
-    </div>
-  </section>
-
-  <section id="profile" class="view">
-    <h2>Customer <span class="gold">Profile</span></h2>
-    <div class="card"><h3 id="profileTitle">Welcome to PRIME VIBE</h3><p id="profileDescription" class="muted">Apne account mein login karke profile aur bookings dekhein.</p><div id="profileDetails" class="notice">Customer account banane ya login karne ke liye Search page par jaayein.</div><button class="btn" onclick="showView('search')">Open Customer Login</button></div>
+    <div class="card"><div class="customer-profile-head"><div class="customer-avatar" id="customerAvatar">PV</div><div><h3 id="profileTitle">Welcome to PRIME VIBE</h3><p id="profileDescription" class="muted">Apne account mein login karke profile aur bookings dekhein.</p></div></div><div class="customer-profile-stats"><div><strong>PRIME</strong><span>Member</span></div><div><strong id="customerSince">—</strong><span>Member Since</span></div></div><h3 class="gold">Bio</h3><p id="customerBioText" class="muted">Apni bio add karein.</p><div id="profileDetails" class="notice">Customer account banane ya login karne ke liye Search page par jaayein.</div><div id="customerProfileEditor" class="hidden"><h3>Edit Profile</h3><label for="editCustomerName">Name</label><input id="editCustomerName" maxlength="60"><label for="editCustomerBio">Bio</label><textarea id="editCustomerBio" maxlength="240" rows="3" placeholder="Apne baare mein likhein"></textarea><label for="editCustomerPhoto">Profile Photo URL</label><input id="editCustomerPhoto" type="url" placeholder="https://..."><p class="muted">Direct photo upload storage setup ke baad add hoga.</p><button class="btn" onclick="saveCustomerProfile()">Save Profile</button><div id="profileEditStatus" class="status"></div></div><div class="actions"><button id="editCustomerProfileButton" class="btn secondary hidden" onclick="toggleCustomerProfileEditor()">Edit Profile</button><button id="profileLoginButton" class="btn" onclick="showView('search')">Open Customer Login</button></div></div>
   </section>
 
   <section id="salonJoin" class="view">
@@ -112,11 +123,11 @@
   </section>
 </main>
 <nav class="bottom" aria-label="Main navigation">
-  <button data-view="home" class="active" onclick="showView('home')"><span>⌂</span>Home</button>
+  <button data-view="home" onclick="showView('home')"><span>⌂</span>Home</button>
   <button data-view="search" onclick="showView('search')"><span>⌕</span>Search</button>
   <button data-view="booking" onclick="showView('booking')"><span>◷</span>Booking</button>
   <button data-view="store" onclick="showView('store')"><span>♧</span>Store</button>
-  <button data-view="profile" onclick="showView('profile')"><span>♙</span>Profile</button>
+  <button data-view="profile" class="active" onclick="showView('profile')"><span>♙</span>Profile</button>
 </nav>
 
 <script type="module">
@@ -174,11 +185,20 @@
     return id;
   }
   window.showView = function(id) {
-    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
-    document.querySelectorAll(".bottom button").forEach(b => b.classList.toggle("active", b.dataset.view === id));
-    window.scrollTo({top:0,behavior:"smooth"});
-    if (id === "booking" && auth?.currentUser) loadBookings(auth.currentUser);
-    if (id === "search") loadSalons();
+    const target = document.getElementById(id);
+    if (!target) return;
+    const current = document.querySelector(".view.active");
+    if (current?.id === id) return;
+    const loader = document.getElementById("pv-page-loader");
+    if (loader) loader.classList.add("pv-show");
+    window.setTimeout(() => {
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
+      document.querySelectorAll(".bottom button").forEach(b => b.classList.toggle("active", b.dataset.view === id));
+      window.scrollTo({top:0,behavior:"auto"});
+      if (id === "booking" && auth?.currentUser) loadBookings(auth.currentUser);
+      if (id === "search") loadSalons();
+      if (loader) loader.classList.remove("pv-show");
+    }, 420);
   };
   window.setAuthMode = function(mode) {
     $("registerPanel").classList.toggle("hidden", mode !== "register");
@@ -214,7 +234,7 @@
         if (usernameSnap.exists()) throw new Error("Yeh User ID pehle se li ja chuki hai. Koi doosri User ID chunein.");
         tx.set(usernameRef, { uid: createdUser.uid, createdAt: serverTimestamp() });
         tx.set(customerRef, {
-          uid: createdUser.uid, name, email, phone: "+91" + phoneDigits,
+          uid: createdUser.uid, name, email, phone: phoneDigits,
           phoneVerified: false, address, userId, role: "customer",
           emailVerified: false, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
         }, { merge: true });
@@ -246,6 +266,7 @@
       }
       await loadCustomer(result.user);
       status("Login successful. Welcome to PRIME VIBE!", "success");
+      showView("profile");
     } catch(e) { status(errorText(e), "error"); }
   };
   window.resetEmailPassword = async function() {
@@ -274,12 +295,19 @@
     if (data.phone) details.push("Mobile: " + data.phone + " (not verified)");
     if (data.address) details.push("Address: " + data.address);
     $("profileDetails").textContent = details.join(" • ") || "Account details load ho rahi hain.";
-    $("customerLogout").classList.remove("hidden");
+    $("customerBioText").textContent=data.bio || "Apni bio add karein.";
+    $("editCustomerName").value=name; $("editCustomerBio").value=data.bio || ""; $("editCustomerPhoto").value=data.photoURL || "";
+    const avatar=$("customerAvatar"); avatar.textContent=name.split(" ").map(x=>x[0]).join("").slice(0,2).toUpperCase() || "PV";
+    if(data.photoURL && data.photoURL.startsWith("https://")) avatar.style.backgroundImage="url(" + data.photoURL + ")";
+    $("customerSince").textContent=data.createdAt?.toDate ? data.createdAt.toDate().getFullYear() : "2026";
+    $("customerLogout").classList.remove("hidden"); $("profileLoginButton")?.classList.add("hidden"); $("editCustomerProfileButton")?.classList.remove("hidden");
     if (data.phone) $("bookingPhone").value = data.phone.replace(/^\+91/, "");
     if (name) $("bookingName").value = name;
   };
+  window.toggleCustomerProfileEditor=function(){ $("customerProfileEditor").classList.toggle("hidden"); };
+  window.saveCustomerProfile=async function(){try{if(!ready()||!auth.currentUser)return;const name=$("editCustomerName").value.trim(),bio=$("editCustomerBio").value.trim(),photoURL=$("editCustomerPhoto").value.trim();if(!name)throw new Error("Naam enter karein.");if(photoURL&&!photoURL.startsWith("https://"))throw new Error("Photo URL https se shuru hona chahiye.");await updateProfile(auth.currentUser,{displayName:name,photoURL:photoURL||null});await setDoc(doc(db,"customers",auth.currentUser.uid),{name,bio,photoURL,updatedAt:serverTimestamp()},{merge:true});const snap=await getDoc(doc(db,"customers",auth.currentUser.uid));renderUser(auth.currentUser,snap.exists()?snap.data():{name,bio,photoURL});$("customerProfileEditor").classList.add("hidden");$("profileEditStatus").textContent="Profile save ho gayi.";$("profileEditStatus").className="status show success";}catch(e){$("profileEditStatus").textContent=errorText(e);$("profileEditStatus").className="status show error";}};
   window.logoutCustomer = async function() {
-    try { await signOut(auth); $("customerLogout").classList.add("hidden"); $("profileTitle").textContent="Welcome to PRIME VIBE"; $("profileDetails").textContent="Login karne ke liye Search page par jaayein."; $("myBookings").textContent="Login ke baad bookings yahan dikhenge."; status("Logout ho gaya.","success"); }
+    try { await signOut(auth); $("customerLogout").classList.add("hidden"); $("profileLoginButton")?.classList.remove("hidden"); $("profileTitle").textContent="Welcome to PRIME VIBE"; $("profileDetails").textContent="Login karne ke liye Search page par jaayein."; $("myBookings").textContent="Login ke baad bookings yahan dikhenge."; status("Logout ho gaya.","success"); }
     catch(e){status(errorText(e),"error");}
   };
   async function loadSalons() {
@@ -299,6 +327,9 @@
       });
     } catch(e) { $("salonList").textContent="Salon list load nahi hui. Firestore rules aur salons collection check karein."; }
   }
+  async function loadBookingServices(salonId){const select=$("bookingService");select.innerHTML='<option value="">Service select karein</option>';select.disabled=true;$("bookingServicePrice").value="";if(!salonId)return;try{const q=query(collection(db,"services"),where("salonId","==",salonId),where("active","==",true));const snap=await getDocs(q);snap.forEach(d=>{const s=d.data(),opt=document.createElement("option");opt.value=d.id;opt.textContent=(s.name||"Service")+" — ₹"+Number(s.price||0);opt.dataset.price=String(s.price);select.append(opt);});select.disabled=snap.empty;if(snap.empty)select.innerHTML='<option value="">Active service available nahi hai</option>';}catch(e){status(errorText(e),"error","bookingStatus");}}
+  $("bookingSalon").addEventListener("change",e=>loadBookingServices(e.target.value));
+  $("bookingService").addEventListener("change",e=>{const opt=e.target.selectedOptions[0];$("bookingServicePrice").value=opt&&opt.dataset.price!==undefined?"₹"+opt.dataset.price:"";});
   window.saveBooking = async function() {
     try {
       if (!ready()) return;
@@ -306,11 +337,11 @@
       if(!user) throw new Error("Appointment book karne ke liye pehle login karein.");
       await reload(user);
       if(!user.emailVerified) throw new Error("Booking se pehle Gmail verify karein.");
-      const salonId=$("bookingSalon").value, name=$("bookingName").value.trim(), phone=$("bookingPhone").value.trim(), service=$("bookingService").value.trim(), date=$("bookingDate").value, time=$("bookingTime").value;
-      if(!salonId||!name||!/^\d{10}$/.test(phone)||!service||!date||!time) throw new Error("Sabhi booking details sahi se bharein.");
+      const salonId=$("bookingSalon").value, name=$("bookingName").value.trim(), phone=$("bookingPhone").value.trim(), serviceId=$("bookingService").value, date=$("bookingDate").value, time=$("bookingTime").value;
+      if(!salonId||!name||!/^[6-9]\d{9}$/.test(phone)||!serviceId||!date||!time) throw new Error("Sabhi booking details sahi se bharein.");
       const salonSnap=await getDoc(doc(db,"salons",salonId));
       if(!salonSnap.exists() || salonSnap.data().status!=="approved") throw new Error("Yeh salon abhi booking ke liye available nahi hai.");
-      await addDoc(collection(db,"appointments"),{customerUid:user.uid,customerName:name,phone:"+91"+phone,salonId,salonName:salonSnap.data().name||salonSnap.data().salonName||"Salon",service,date,time,status:"pending",createdAt:serverTimestamp()});
+      const serviceSnap=await getDoc(doc(db,"services",serviceId));if(!serviceSnap.exists())throw new Error("Service available nahi hai.");const serviceData=serviceSnap.data();if(serviceData.active!==true||serviceData.salonId!==salonId)throw new Error("Service ab booking ke liye available nahi hai.");await addDoc(collection(db,"appointments"),{customerUid:user.uid,customerName:name,phone,salonId,salonName:salonSnap.data().salonName||salonSnap.data().name||"Salon",serviceId,serviceName:serviceData.name,price:serviceData.price,date,time,status:"pending",createdAt:serverTimestamp()});
       status("Appointment request submit ho gayi. Salon confirmation ka wait karein.","success","bookingStatus");
       await loadBookings(user);
     } catch(e) { status(errorText(e),"error","bookingStatus"); }
@@ -321,7 +352,7 @@
       const q=query(collection(db,"appointments"),where("customerUid","==",user.uid),limit(50));
       const snap=await getDocs(q);const el=$("myBookings");el.innerHTML="";
       if(snap.empty){el.textContent="Abhi koi booking nahi hai.";return;}
-      snap.forEach(d=>{const b=d.data();const p=document.createElement("p");p.textContent=`${b.salonName||"Salon"} — ${b.service||""} — ${b.date||""} ${b.time||""} — ${b.status||"pending"}`;el.append(p);});
+      snap.forEach(d=>{const b=d.data();const p=document.createElement("p");p.textContent=`${b.salonName||"Salon"} — ${b.serviceName||b.service||""} — ${b.date||""} ${b.time||""} — ${b.status||"pending"}`;el.append(p);});
     }catch(e){$("myBookings").textContent="Bookings load nahi hui. Firestore rules check karein.";}
   }
 
@@ -332,7 +363,7 @@
         if(user){
           try {
             await reload(user);
-            if (user.emailVerified) await loadCustomer(user);
+            if (user.emailVerified) { await loadCustomer(user); showView("profile"); }
             else { $("customerLogout").classList.add("hidden"); status("Gmail verification pending hai. Inbox mein verification link open karein.", "error"); }
           } catch(e) { status(errorText(e), "error"); }
         } else {
@@ -344,6 +375,39 @@
   } else {
     status("Firebase config set karna baaki hai. Neeche diye gaye setup steps follow karein.","error");
   }
+</script>
+
+<div id="pv-page-loader" aria-hidden="true">
+ <div class="pv-loader-mark">
+  <svg viewBox="0 0 100 100" role="img" aria-label="PRIME VIBE scissors">
+   <g fill="none" stroke="#d8b45a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="23" cy="76" r="10"/><circle cx="23" cy="24" r="10"/>
+    <path d="M31 30L78 76M31 70L78 24"/>
+    <path d="M48 50L87 87M48 50L87 13" opacity=".9"/>
+   </g>
+   <circle cx="48" cy="50" r="4" fill="#f3d98d"/>
+  </svg>
+  <div class="pv-loader-word">PRIME VIBE</div>
+ </div>
+</div>
+<script id="pv-page-loader-script">
+(function(){
+ const loader=document.getElementById('pv-page-loader');
+ if(!loader)return;
+ let busy=false;
+ document.addEventListener('click',function(event){
+  const link=event.target.closest('a[href]');
+  if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  const href=link.getAttribute('href')||'';
+  if(!href||href.startsWith('#')||href.startsWith('javascript:')||link.target==='_blank'||link.hasAttribute('download'))return;
+  let destination;
+  try{destination=new URL(href,window.location.href)}catch(_){return}
+  if(destination.href===window.location.href)return;
+  if(busy)return;
+  busy=true;event.preventDefault();loader.classList.add('pv-show');
+  window.setTimeout(function(){window.location.href=destination.href},420);
+ },true);
+})();
 </script>
 </body>
 </html>

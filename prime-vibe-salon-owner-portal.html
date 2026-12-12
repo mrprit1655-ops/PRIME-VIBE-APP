@@ -32,7 +32,17 @@ input:focus,textarea:focus{outline:1px solid #d8b45a;border-color:#d8b45a}
 .pv-top-link{display:inline-flex;align-items:center;gap:7px;margin:10px 0;color:#d8b45a;text-decoration:none;font-weight:700}
 @media(min-width:700px){.pv-bottom-nav{max-width:760px;left:50%;transform:translateX(-50%);border:1px solid #39342a;border-bottom:0;border-radius:16px 16px 0 0}}
 
-</style></head>
+</style>
+<style id="pv-page-loader-style">
+#pv-page-loader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle,#211b10 0,#090909 62%);opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease}
+#pv-page-loader.pv-show{opacity:1;visibility:visible}
+.pv-loader-mark{width:104px;height:104px;display:grid;place-items:center;position:relative;color:#d8b45a}
+.pv-loader-mark svg{width:88px;height:88px;filter:drop-shadow(0 0 14px #d8b45a55);animation:pv-scissor-open .72s ease-in-out infinite alternate}
+.pv-loader-word{position:absolute;top:100px;white-space:nowrap;color:#f0d58a;font:800 12px/1 system-ui,sans-serif;letter-spacing:4px}
+@keyframes pv-scissor-open{from{transform:rotate(-18deg) scale(.94)}to{transform:rotate(18deg) scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.pv-loader-mark svg{animation:none}}
+</style>
+</head>
 <body>
 <header>PRIME VIBE <span style="font-size:11px;letter-spacing:1px;color:#eee">SALON OWNER PORTAL</span></header>
 <main>
@@ -81,7 +91,7 @@ input:focus,textarea:focus{outline:1px solid #d8b45a;border-color:#d8b45a}
 <label>Mobile Number</label>
 <input id="editPhone" type="tel" maxlength="10" placeholder="Mobile number">
 <button onclick="saveProfile()">Save Profile</button>
-  </div>
+  <div class="card"><h2>Manage Services & Prices</h2><p class="small">Add, edit ya deactivate karein. Purani bookings safe rakhne ke liye delete nahi hoti.</p><label>Service Name</label><input id="serviceNameInput" maxlength="100" placeholder="Haircut"><label>Price (₹)</label><input id="servicePriceInput" type="number" min="0" step="1" placeholder="199"><input id="editingServiceId" type="hidden"><button onclick="saveSalonService()">Save Service</button><button class="alt" onclick="resetSalonServiceForm()">Clear</button><div id="serviceManagerStatus" class="note"></div><div id="ownerServices"></div></div></div>
 </div>
 </div>
 </main>
@@ -152,11 +162,14 @@ async function showAccount(user){
 el("editAddress").value=s.address||a.address||"";
 el("editPhone").value=s.phone||a.phone||"";
    el("salonDashboard").classList.remove("hidden");
+   await loadOwnerServices();
  }
 }
  }catch(e){el("status").textContent="Status load nahi hua: "+e.message}
 }
-async function saveProfile(){
+function resetSalonServiceForm(){el("editingServiceId").value="";el("serviceNameInput").value="";el("servicePriceInput").value="";}
+async function loadOwnerServices(){const u=auth.currentUser;if(!u||u.uid===SUPER_OWNER_UID)return;const box=el("ownerServices");box.textContent="Loading...";try{const snap=await db.collection("services").where("salonId","==",u.uid).get();box.innerHTML="";if(snap.empty){box.textContent="Abhi koi service add nahi hai.";return;}snap.forEach(d=>{const s=d.data(),row=document.createElement("div");row.className="application";const p=document.createElement("p");p.textContent=(s.name||"Service")+" — ₹"+Number(s.price||0)+" — "+(s.active===true?"Active":"Inactive");const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>{el("editingServiceId").value=d.id;el("serviceNameInput").value=s.name||"";el("servicePriceInput").value=String(s.price??"");};const toggle=document.createElement("button");toggle.className="alt";toggle.textContent=s.active===true?"Deactivate":"Activate";toggle.onclick=async()=>{try{await db.collection("services").doc(d.id).update({active:s.active!==true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});await loadOwnerServices();}catch(e){el("serviceManagerStatus").textContent=e.message;}};row.append(p,edit,toggle);box.append(row);});}catch(e){box.textContent="Services load nahi hui: "+e.message;}}
+async function saveSalonService(){const u=auth.currentUser;if(!u||u.uid===SUPER_OWNER_UID){el("serviceManagerStatus").textContent="Salon owner login zaroori hai.";return;}const name=el("serviceNameInput").value.trim(),price=Number(el("servicePriceInput").value),id=el("editingServiceId").value;if(name.length<2||!Number.isFinite(price)||price<0){el("serviceManagerStatus").textContent="Service name aur valid price bharein.";return;}try{const ref=id?db.collection("services").doc(id):db.collection("services").doc();if(id)await ref.update({name,price,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});else await ref.set({salonId:u.uid,name,price,active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});resetSalonServiceForm();el("serviceManagerStatus").textContent="Service save ho gayi.";await loadOwnerServices();}catch(e){el("serviceManagerStatus").textContent="Save nahi hua: "+e.message;}}async function saveProfile(){
  const user=auth.currentUser;
  if(!user){say("Please login first.");return;}
  const bio=el("editBio").value.trim();
@@ -223,4 +236,37 @@ auth.onAuthStateChanged(user=>{if(user)showAccount(user)});
   <a href="customer-app.html"><span>♙</span>Profile</a>
 </nav>
 
+
+<div id="pv-page-loader" aria-hidden="true">
+ <div class="pv-loader-mark">
+  <svg viewBox="0 0 100 100" role="img" aria-label="PRIME VIBE scissors">
+   <g fill="none" stroke="#d8b45a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="23" cy="76" r="10"/><circle cx="23" cy="24" r="10"/>
+    <path d="M31 30L78 76M31 70L78 24"/>
+    <path d="M48 50L87 87M48 50L87 13" opacity=".9"/>
+   </g>
+   <circle cx="48" cy="50" r="4" fill="#f3d98d"/>
+  </svg>
+  <div class="pv-loader-word">PRIME VIBE</div>
+ </div>
+</div>
+<script id="pv-page-loader-script">
+(function(){
+ const loader=document.getElementById('pv-page-loader');
+ if(!loader)return;
+ let busy=false;
+ document.addEventListener('click',function(event){
+  const link=event.target.closest('a[href]');
+  if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  const href=link.getAttribute('href')||'';
+  if(!href||href.startsWith('#')||href.startsWith('javascript:')||link.target==='_blank'||link.hasAttribute('download'))return;
+  let destination;
+  try{destination=new URL(href,window.location.href)}catch(_){return}
+  if(destination.href===window.location.href)return;
+  if(busy)return;
+  busy=true;event.preventDefault();loader.classList.add('pv-show');
+  window.setTimeout(function(){window.location.href=destination.href},420);
+ },true);
+})();
+</script>
 </body></html>

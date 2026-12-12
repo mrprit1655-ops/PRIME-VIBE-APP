@@ -1,4 +1,4 @@
-// REVIEW FIRST: This is a proposed ruleset. Back up live Firestore Rules and test with separate customer/owner/admin accounts before publishing. Existing bookings without customerUid will not appear in customer history.
+// REVIEW FIRST — NOT PUBLISHED: This proposed ruleset was aligned to current app writes and the private owner console. Back up live Firestore Rules and test with separate customer/owner/admin accounts in Firebase Emulator before publishing. Existing Firestore data is not changed by this file. New bookings require an active serviceId and exact salon, service name and price match. Existing appointment documents are not migrated or deleted. Test this draft in Firebase Emulator before publishing.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -66,20 +66,26 @@ service cloud.firestore {
     match /appointments/{bookingId} {
       allow create: if signedIn() &&
         request.resource.data.customerUid == request.auth.uid &&
-        request.resource.data.keys().hasAll(['customerUid','customerName','phone','serviceName','price','date','time','status','createdAt','salonId']) &&
+        request.resource.data.keys().hasAll(['customerUid','customerName','phone','serviceId','serviceName','price','date','time','status','createdAt','salonId']) &&
         request.resource.data.customerName is string && request.resource.data.customerName.size() > 0 &&
         validPhone(request.resource.data.phone) &&
         request.resource.data.serviceName is string && request.resource.data.serviceName.size() > 0 &&
         request.resource.data.price is number && request.resource.data.price >= 0 &&
         request.resource.data.date is string && request.resource.data.time is string &&
         request.resource.data.salonId is string && request.resource.data.salonId.size() > 0 &&
+        request.resource.data.serviceId is string &&
+        exists(/databases/$(database)/documents/services/$(request.resource.data.serviceId)) &&
+        get(/databases/$(database)/documents/services/$(request.resource.data.serviceId)).data.salonId == request.resource.data.salonId &&
+        get(/databases/$(database)/documents/services/$(request.resource.data.serviceId)).data.active == true &&
+        get(/databases/$(database)/documents/services/$(request.resource.data.serviceId)).data.name == request.resource.data.serviceName &&
+        get(/databases/$(database)/documents/services/$(request.resource.data.serviceId)).data.price == request.resource.data.price &&
         request.resource.data.status == 'pending';
       allow read: if (signedIn() && resource.data.customerUid == request.auth.uid) ||
         canManageSalon(resource.data.salonId);
       allow update: if canManageSalon(resource.data.salonId) &&
         request.resource.data.salonId == resource.data.salonId &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']) &&
-        request.resource.data.status in ['pending','confirmed','completed','cancelled'];
+        request.resource.data.status in ['pending','confirmed','accepted','completed','cancelled','rejected'];
       allow delete: if isOwner() || isAdmin();
     }
 
@@ -100,36 +106,64 @@ service cloud.firestore {
       allow update: if canManageSalon(resource.data.salonId) &&
         request.resource.data.salonId == resource.data.salonId &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']) &&
-        request.resource.data.status in ['pending','confirmed','completed','cancelled'];
+        request.resource.data.status in ['pending','confirmed','accepted','completed','cancelled','rejected','delivered'];
       allow delete: if isOwner() || isAdmin();
     }
 
     match /services/{serviceId} {
-      allow read: if true;
-      allow create: if signedIn() && request.resource.data.salonId is string &&
-        canManageSalon(request.resource.data.salonId) &&
-        request.resource.data.name is string && request.resource.data.price is number;
-      allow update: if canManageSalon(resource.data.salonId) &&
-        request.resource.data.salonId == resource.data.salonId;
-      allow delete: if canManageSalon(resource.data.salonId);
+      allow read: if resource.data.active == true || canManageSalon(resource.data.salonId);
+      allow create: if signedIn() && request.resource.data.keys().hasAll(['salonId','name','price','active','createdAt','updatedAt']) &&
+        request.resource.data.salonId is string && canManageSalon(request.resource.data.salonId) &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 2 &&
+        request.resource.data.price is number && request.resource.data.price >= 0 && request.resource.data.active == true;
+      allow update: if canManageSalon(resource.data.salonId) && request.resource.data.salonId == resource.data.salonId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','price','active','updatedAt']) &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 2 &&
+        request.resource.data.price is number && request.resource.data.price >= 0 && request.resource.data.active is bool;
+      allow delete: if false;
     }
 
     match /products/{productId} {
-      allow read: if true;
+      allow read: if resource.data.active == true || canManageSalon(resource.data.salonId);
       allow create: if signedIn() && request.resource.data.salonId is string &&
         canManageSalon(request.resource.data.salonId) &&
-        request.resource.data.name is string && request.resource.data.price is number;
+        request.resource.data.name is string && request.resource.data.name.size() >= 2 &&
+        request.resource.data.price is number && request.resource.data.price >= 0 &&
+        request.resource.data.active == true;
       allow update: if canManageSalon(resource.data.salonId) &&
-        request.resource.data.salonId == resource.data.salonId;
-      allow delete: if canManageSalon(resource.data.salonId);
+        request.resource.data.salonId == resource.data.salonId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','price','active','updatedAt']) &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 2 &&
+        request.resource.data.price is number && request.resource.data.price >= 0 &&
+        request.resource.data.active is bool;
+      // Keep historical order references safe; deactivate instead of deleting.
+      allow delete: if false;
     }
 
     match /settings/{settingId} {
       allow read, write: if isOwner() || isAdmin();
     }
 
+    match /usernames/{usernameId} {
+      // Customer signup checks whether a username is already taken.
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() &&
+        request.resource.data.keys().hasOnly(['uid','createdAt']) &&
+        request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
     match /customers/{customerId} {
-      allow read, create, update: if signedIn() && request.auth.uid == customerId;
+      // Customers can manage only their own profile. Platform owner/admin can view
+      // customer records in the private admin console for support and operations.
+      allow read: if (signedIn() && request.auth.uid == customerId) || isOwner() || isAdmin();
+      allow create: if signedIn() && request.auth.uid == customerId &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.role == 'customer';
+      allow update: if signedIn() && request.auth.uid == customerId &&
+        request.resource.data.uid == resource.data.uid &&
+        request.resource.data.role == resource.data.role;
       allow delete: if isOwner() || isAdmin();
     }
 
