@@ -110,6 +110,86 @@ jobs:
           }
           EOF
 
+      - name: Prepare separate owner admin app module
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p adminApp/src/main/assets adminApp/src/main/java/com/primevibe/admin adminApp/src/main/res/values adminApp/src/main/res/drawable
+          cp admin.html adminApp/src/main/assets/index.html
+          cp ic_launcher.xml adminApp/src/main/res/drawable/ic_launcher.xml
+          cp styles.xml adminApp/src/main/res/values/styles.xml
+          cat > adminApp/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application android:allowBackup="false" android:label="PRIME VIBE OWNER" android:icon="@drawable/ic_launcher" android:theme="@style/AppTheme" android:usesCleartextTraffic="false">
+                  <activity android:name=".AdminActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          cat > adminApp/src/main/java/com/primevibe/admin/AdminActivity.kt <<'EOF'
+          package com.primevibe.admin
+          import android.annotation.SuppressLint
+          import android.os.Bundle
+          import android.webkit.WebChromeClient
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import androidx.activity.OnBackPressedCallback
+          import androidx.appcompat.app.AppCompatActivity
+          class AdminActivity : AppCompatActivity() {
+              private lateinit var webView: WebView
+              @SuppressLint("SetJavaScriptEnabled")
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  webView = WebView(this)
+                  setContentView(webView)
+                  webView.settings.javaScriptEnabled = true
+                  webView.settings.domStorageEnabled = true
+                  webView.settings.allowFileAccess = true
+                  webView.webViewClient = WebViewClient()
+                  webView.webChromeClient = WebChromeClient()
+                  webView.loadUrl("file:///android_asset/index.html")
+                  onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+                      override fun handleOnBackPressed() { if (webView.canGoBack()) webView.goBack() else finish() }
+                  })
+              }
+              override fun onDestroy() { webView.destroy(); super.onDestroy() }
+          }
+          EOF
+          cat > adminApp/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+              id 'org.jetbrains.kotlin.android'
+          }
+          android {
+              namespace 'com.primevibe.admin'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.primevibe.admin'
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 1
+                  versionName '1.0'
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = '17' }
+          }
+          dependencies {
+              implementation 'androidx.core:core-ktx:1.15.0'
+              implementation 'androidx.appcompat:appcompat:1.7.0'
+              implementation 'androidx.activity:activity-ktx:1.10.0'
+          }
+          EOF
+          sed -i "s/include ':app'/include ':app', ':adminApp'/" settings.gradle
+          test -s adminApp/src/main/assets/index.html
+
       - name: Verify packaged app resources
         run: |
           test -s app/src/main/AndroidManifest.xml
