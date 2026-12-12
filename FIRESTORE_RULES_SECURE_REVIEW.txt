@@ -1,4 +1,4 @@
-// REVIEW FIRST: This is a proposed ruleset. Back up live Firestore Rules and test with separate customer/owner/admin accounts before publishing. New bookings require an active serviceId and exact salon, service name and price match. Existing appointment documents are not migrated or deleted. Test this draft in Firebase Emulator before publishing.
+// REVIEW FIRST — NOT PUBLISHED: This proposed ruleset was aligned to current app writes and the private owner console. Back up live Firestore Rules and test with separate customer/owner/admin accounts in Firebase Emulator before publishing. Existing Firestore data is not changed by this file. New bookings require an active serviceId and exact salon, service name and price match. Existing appointment documents are not migrated or deleted. Test this draft in Firebase Emulator before publishing.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -85,7 +85,7 @@ service cloud.firestore {
       allow update: if canManageSalon(resource.data.salonId) &&
         request.resource.data.salonId == resource.data.salonId &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']) &&
-        request.resource.data.status in ['pending','confirmed','completed','cancelled'];
+        request.resource.data.status in ['pending','confirmed','accepted','completed','cancelled','rejected'];
       allow delete: if isOwner() || isAdmin();
     }
 
@@ -106,7 +106,7 @@ service cloud.firestore {
       allow update: if canManageSalon(resource.data.salonId) &&
         request.resource.data.salonId == resource.data.salonId &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']) &&
-        request.resource.data.status in ['pending','confirmed','completed','cancelled'];
+        request.resource.data.status in ['pending','confirmed','accepted','completed','cancelled','rejected','delivered'];
       allow delete: if isOwner() || isAdmin();
     }
 
@@ -124,13 +124,20 @@ service cloud.firestore {
     }
 
     match /products/{productId} {
-      allow read: if true;
+      allow read: if resource.data.active == true || canManageSalon(resource.data.salonId);
       allow create: if signedIn() && request.resource.data.salonId is string &&
         canManageSalon(request.resource.data.salonId) &&
-        request.resource.data.name is string && request.resource.data.price is number;
+        request.resource.data.name is string && request.resource.data.name.size() >= 2 &&
+        request.resource.data.price is number && request.resource.data.price >= 0 &&
+        request.resource.data.active == true;
       allow update: if canManageSalon(resource.data.salonId) &&
-        request.resource.data.salonId == resource.data.salonId;
-      allow delete: if canManageSalon(resource.data.salonId);
+        request.resource.data.salonId == resource.data.salonId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','price','active','updatedAt']) &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 2 &&
+        request.resource.data.price is number && request.resource.data.price >= 0 &&
+        request.resource.data.active is bool;
+      // Keep historical order references safe; deactivate instead of deleting.
+      allow delete: if false;
     }
 
     match /settings/{settingId} {
@@ -148,7 +155,15 @@ service cloud.firestore {
     }
 
     match /customers/{customerId} {
-      allow read, create, update: if signedIn() && request.auth.uid == customerId;
+      // Customers can manage only their own profile. Platform owner/admin can view
+      // customer records in the private admin console for support and operations.
+      allow read: if (signedIn() && request.auth.uid == customerId) || isOwner() || isAdmin();
+      allow create: if signedIn() && request.auth.uid == customerId &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.role == 'customer';
+      allow update: if signedIn() && request.auth.uid == customerId &&
+        request.resource.data.uid == resource.data.uid &&
+        request.resource.data.role == resource.data.role;
       allow delete: if isOwner() || isAdmin();
     }
 
