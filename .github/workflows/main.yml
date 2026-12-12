@@ -212,3 +212,10 @@ jobs:
           name: PRIME-VIBE-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Upload private owner admin APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PRIME-VIBE-OWNER-ADMIN-APK
+          path: adminApp/build/outputs/apk/debug/adminApp-debug.apk
+          if-no-files-found: error
