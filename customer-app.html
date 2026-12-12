@@ -43,7 +43,7 @@
 <body>
 <header><div class="brand">PRIME VIBE</div><div class="tag">LUXURY GROOMING · BEAUTY · STYLE</div></header>
 <main>
-  <section id="home" class="view active">
+  <section id="home" class="view">
     <div class="hero">
       <div class="eyebrow">WELCOME TO PRIME VIBE</div>
       <h1>LOOK GOOD.<br><span class="gold">FEEL CONFIDENT.</span></h1>
@@ -60,31 +60,6 @@
 
   <section id="search" class="view">
     <h2>Salon <span class="gold">Discovery</span></h2>
-    <div class="card">
-      <h3>Customer Account</h3>
-      <p class="muted">Account banane ke liye apni details bharein. Login Gmail aur password se hoga; User ID aapki profile pehchaan hogi.</p>
-      <div class="tabs">
-        <button id="registerTab" class="btn" onclick="setAuthMode('register')">Create Account</button>
-        <button id="loginTab" class="btn secondary" onclick="setAuthMode('login')">Gmail Login</button>
-      </div>
-      <div id="registerPanel">
-        <div class="field"><label for="customerName">Full Name</label><input id="customerName" autocomplete="name" placeholder="Apna poora naam"></div>
-        <div class="field"><label for="customerEmail">Gmail Address</label><input id="customerEmail" type="email" autocomplete="email" placeholder="name@gmail.com"></div>
-        <div class="field"><label for="customerPhone">Mobile Number</label><input id="customerPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 digit mobile number"></div>
-        <div class="field"><label for="customerAddress">Full Address</label><textarea id="customerAddress" autocomplete="street-address" rows="2" placeholder="House, area, city, state, PIN code"></textarea></div>
-        <div class="field"><label for="customerUserId">Choose Your Unique User ID</label><input id="customerUserId" autocomplete="username" maxlength="24" placeholder="Jaise mahesh1655"><p class="small muted">A-Z, 0-9, dot aur underscore; 4–24 characters.</p></div>
-        <div class="field"><label for="emailPassword">Password (minimum 8 characters)</label><input id="emailPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Password banayein"></div>
-        <button class="btn" onclick="registerCustomer()">Create Account & Send Gmail Verification</button>
-      </div>
-      <div id="loginPanel" class="hidden">
-        <div class="field"><label for="loginEmail">Gmail Address</label><input id="loginEmail" type="email" autocomplete="email" placeholder="name@gmail.com"></div>
-        <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"></div>
-        <div class="actions"><button class="btn" onclick="loginCustomer()">Login</button><button class="btn secondary" onclick="resetEmailPassword()">Forgot Password?</button></div>
-      </div>
-      <div id="authStatus" class="status" role="status" aria-live="polite"></div>
-      <button id="customerLogout" class="btn secondary hidden" onclick="logoutCustomer()">Logout</button>
-      <p class="small muted">Password Firebase Authentication mein securely manage hota hai. Firestore mein password save nahi hota. Mobile number contact detail rahega, verified nahi.</p>
-    </div>
     <h3>Approved Salons</h3><div id="salonList"><p class="muted">Salons load karne ke liye Firebase connect karein.</p></div>
   </section>
 
@@ -112,8 +87,34 @@
     </div>
   </section>
 
-  <section id="profile" class="view">
+  <section id="profile" class="view active">
     <h2>Customer <span class="gold">Profile</span></h2>
+    <div class="card">
+      <h3>Customer Account</h3>
+      <p class="muted">Account banane ke liye apni details bharein. Login Gmail aur password se hoga; User ID aapki profile pehchaan hogi.</p>
+      <div class="tabs">
+        <button id="registerTab" class="btn" onclick="setAuthMode('register')">Create Account</button>
+        <button id="loginTab" class="btn secondary" onclick="setAuthMode('login')">Gmail Login</button>
+      </div>
+      <div id="registerPanel">
+        <div class="field"><label for="customerName">Full Name</label><input id="customerName" autocomplete="name" placeholder="Apna poora naam"></div>
+        <div class="field"><label for="customerEmail">Gmail Address</label><input id="customerEmail" type="email" autocomplete="email" placeholder="name@gmail.com"></div>
+        <div class="field"><label for="customerPhone">Mobile Number</label><input id="customerPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 digit mobile number"></div>
+        <div class="field"><label for="customerAddress">Full Address</label><textarea id="customerAddress" autocomplete="street-address" rows="2" placeholder="House, area, city, state, PIN code"></textarea></div>
+        <div class="field"><label for="customerUserId">Choose Your Unique User ID</label><input id="customerUserId" autocomplete="username" maxlength="24" placeholder="Jaise mahesh1655"><p class="small muted">A-Z, 0-9, dot aur underscore; 4–24 characters.</p></div>
+        <div class="field"><label for="emailPassword">Password (minimum 8 characters)</label><input id="emailPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Password banayein"></div>
+        <button class="btn" onclick="registerCustomer()">Create Account & Send Gmail Verification</button>
+      </div>
+      <div id="loginPanel" class="hidden">
+        <div class="field"><label for="loginEmail">Gmail Address</label><input id="loginEmail" type="email" autocomplete="email" placeholder="name@gmail.com"></div>
+        <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"></div>
+        <div class="actions"><button class="btn" onclick="loginCustomer()">Login</button><button class="btn secondary" onclick="resetEmailPassword()">Forgot Password?</button></div>
+      </div>
+      <div id="authStatus" class="status" role="status" aria-live="polite"></div>
+      <button id="customerLogout" class="btn secondary hidden" onclick="logoutCustomer()">Logout</button>
+      <p class="small muted">Password Firebase Authentication mein securely manage hota hai. Firestore mein password save nahi hota. Mobile number contact detail rahega, verified nahi.</p>
+    </div>
+
     <div class="card"><div class="customer-profile-head"><div class="customer-avatar" id="customerAvatar">PV</div><div><h3 id="profileTitle">Welcome to PRIME VIBE</h3><p id="profileDescription" class="muted">Apne account mein login karke profile aur bookings dekhein.</p></div></div><div class="customer-profile-stats"><div><strong>PRIME</strong><span>Member</span></div><div><strong id="customerSince">—</strong><span>Member Since</span></div></div><h3 class="gold">Bio</h3><p id="customerBioText" class="muted">Apni bio add karein.</p><div id="profileDetails" class="notice">Customer account banane ya login karne ke liye Search page par jaayein.</div><div id="customerProfileEditor" class="hidden"><h3>Edit Profile</h3><label for="editCustomerName">Name</label><input id="editCustomerName" maxlength="60"><label for="editCustomerBio">Bio</label><textarea id="editCustomerBio" maxlength="240" rows="3" placeholder="Apne baare mein likhein"></textarea><label for="editCustomerPhoto">Profile Photo URL</label><input id="editCustomerPhoto" type="url" placeholder="https://..."><p class="muted">Direct photo upload storage setup ke baad add hoga.</p><button class="btn" onclick="saveCustomerProfile()">Save Profile</button><div id="profileEditStatus" class="status"></div></div><div class="actions"><button id="editCustomerProfileButton" class="btn secondary hidden" onclick="toggleCustomerProfileEditor()">Edit Profile</button><button id="profileLoginButton" class="btn" onclick="showView('search')">Open Customer Login</button></div></div>
   </section>
 
@@ -122,11 +123,11 @@
   </section>
 </main>
 <nav class="bottom" aria-label="Main navigation">
-  <button data-view="home" class="active" onclick="showView('home')"><span>⌂</span>Home</button>
+  <button data-view="home" onclick="showView('home')"><span>⌂</span>Home</button>
   <button data-view="search" onclick="showView('search')"><span>⌕</span>Search</button>
   <button data-view="booking" onclick="showView('booking')"><span>◷</span>Booking</button>
   <button data-view="store" onclick="showView('store')"><span>♧</span>Store</button>
-  <button data-view="profile" onclick="showView('profile')"><span>♙</span>Profile</button>
+  <button data-view="profile" class="active" onclick="showView('profile')"><span>♙</span>Profile</button>
 </nav>
 
 <script type="module">
